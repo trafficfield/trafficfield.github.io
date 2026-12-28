@@ -1,10 +1,14 @@
-![Traffic Field Benchmark](banner.svg)
+[![Traffic Field](banner.svg)](https://trafficfield.github.io/)
 
-[Explore the benchmark](https://trafficfield.github.io/) · [Replay Athens](https://trafficfield.github.io/?view=map&site=20181101&pct=5) · [Compare networks](https://trafficfield.github.io/?view=networks)
+Traffic Field is a research project on how speed, density and flow vary across road networks over time.
 
-How much of a traffic network can we reconstruct from a few speed sensors?
+### Reconstruction from sparse observations
 
-Compare methods across eight networks, five observation budgets and three sensor layouts. The interactive replay uses short, precomputed excerpts from Athens and Hong Kong. Scores cover the full evaluation periods. Research is ongoing and the reported periods have been examined during development.
+How much can a few speed sensors tell us about traffic elsewhere in the network? The first benchmark compares reconstruction methods across eight networks, five levels of sensor coverage and three layouts. Each method sees the same sensors for a given comparison.
+
+[View benchmark](https://trafficfield.github.io/) · [Replay Athens](https://trafficfield.github.io/?view=map&site=20181101&pct=5) · [Compare networks](https://trafficfield.github.io/?view=networks)
+
+Replays show short excerpts from Athens and Hong Kong. Scores cover the full evaluation periods, which have been examined during development.
 
 This repository contains the website and its display data only.
 
