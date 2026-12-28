@@ -1,6 +1,6 @@
 ![Traffic Field Benchmark](banner.svg)
 
-[Explore the benchmark](https://qianyhp.github.io/traffic-field-benchmark/) · [Replay Athens](https://qianyhp.github.io/traffic-field-benchmark/?view=map&site=20181101&pct=5) · [Compare networks](https://qianyhp.github.io/traffic-field-benchmark/?view=networks)
+[Explore the benchmark](https://trafficfield.github.io/) · [Replay Athens](https://trafficfield.github.io/?view=map&site=20181101&pct=5) · [Compare networks](https://trafficfield.github.io/?view=networks)
 
 How much of a traffic network can we reconstruct from a few speed sensors?
 
