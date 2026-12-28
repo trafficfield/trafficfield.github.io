@@ -179,6 +179,12 @@ tbody td.best{font-weight:700;color:var(--accent)}
 .explain p{margin-top:8px;max-width:98ch}
 .explain .grid-scroll{max-width:650px;margin-block:14px}
 .fine{margin-top:13px}
+.credits-line{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:10px 24px;margin-top:15px;font-size:12.5px;color:var(--sub)}
+.credits-line details{flex:1 1 230px}
+.credits-line summary,.credits-line a{color:inherit;font-weight:400;text-decoration:none}
+.credits-line a:hover,.credits-line summary:hover{color:var(--accent);text-decoration:underline}
+.credits-line p{max-width:78ch;line-height:1.6;margin-top:8px}
+.credits-line p a{text-decoration:underline;text-underline-offset:2px}
 .subheading.plots{gap:20px;flex-wrap:wrap}
 .plots .control{min-width:clamp(165px,17vw,260px)}
 .plots>button{margin-left:auto}
@@ -1425,8 +1431,13 @@ function about(){
   <div id="protocol">${aboutScores()}</div>
   <h2>${t("数据来源","Data sources")}</h2>
   ${table([t("数据集","Network"),t("来源","Source"),t("时间间隔","Interval"),t("报告期","Reporting period"),t("观测说明","Measurement notes")],sites.map(id=>`<tr><th><button data-site="${id}">${network(id)}</button></th><td>${datasetSource(id)}</td><td>${interval(id)}</td><td>${period(id)}</td><td>${sourceNote(id)}</td></tr>`))}
-  ${publicReplay?'<p class="fine">Replay excerpts from <a href="https://doi.org/10.1016/j.trc.2019.11.023">pNEUMA – open-traffic.epfl.ch</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, aggregated) and the Hong Kong Transport Department, <a href="https://data.gov.hk/en/terms-and-conditions">DATA.GOV.HK</a>. The Hong Kong SAR Government and relevant organisations retain intellectual property rights in their data.</p>':""}
-  <p class="fine">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL</p></div>`
+  <div class="credits-line">
+    ${publicReplay?`<details><summary>Data credits</summary>
+      <p>Data source: <a href="https://open-traffic.epfl.ch/">pNEUMA – open-traffic.epfl.ch</a>. <a href="https://doi.org/10.1016/j.trc.2019.11.023">Barmpounakis and Geroliminis</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Tracks were aggregated and rasterized for replay.</p>
+      <p>Hong Kong Transport Department · <a href="https://data.gov.hk/en/terms-and-conditions">DATA.GOV.HK</a>. The Hong Kong SAR Government and relevant organisations retain intellectual property rights in their data.</p>
+    </details>`:""}
+    <span>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL</span>
+  </div></div>`
 }
 
 function saveFrame(){
