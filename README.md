@@ -1,19 +1,32 @@
 [![Traffic Field](banner.svg)](https://trafficfield.github.io/)
 
-How much can a few sensors tell us about speed, density and flow across a road network? Traffic Field starts with a benchmark for reconstructing current traffic conditions from sparse observations.
+Traffic Field is a public, interactive benchmark for reconstructing traffic from sparse observations. With only a few stations reporting, how accurately can we estimate speed, density and flow elsewhere?
 
-[Open Traffic Field](https://trafficfield.github.io/) · [Compare eight networks](https://trafficfield.github.io/?view=networks) · [Explore the figures](https://trafficfield.github.io/?view=plots&site=04)
+[Open Traffic Field](https://trafficfield.github.io/) · [Explore eight networks](https://trafficfield.github.io/?view=networks) · [Compare methods](https://trafficfield.github.io/?view=table&site=04&pct=20)
 
-### Using the benchmark
+### Explore the benchmark
 
-- Replay [Athens](https://trafficfield.github.io/?view=map&site=20181101&pct=5) or [Hong Kong](https://trafficfield.github.io/?view=map&site=hk&pct=20) to see where estimates differ from measurements. Each excerpt shows one sensor layout and one run.
-- Compare methods on the same observations. Scores pool the full reporting periods across repeated layouts and training runs. These periods were examined during development.
-- Vary coverage from 5% to 60% across random, dispersed and clustered layouts. Choose *Fixed targets* to follow the same unobserved locations as coverage increases.
+- Replay [Athens](https://trafficfield.github.io/?view=map&site=20181101&pct=5), [Chicago](https://trafficfield.github.io/?view=map&site=chicago&pct=20) or [PeMS08](https://trafficfield.github.io/?view=map&site=08&pct=20). Switch networks, methods and layouts to see where estimates differ from measurements.
+- Vary coverage from 5% to 60%. Choose *Fixed targets* to follow the same unobserved locations as coverage increases.
+- Compare methods on the same observations. Scores pool full reporting periods across repeated layouts and training runs. These periods were examined during development. Additional comparisons are shown separately from the ranking.
+- Explore [survey duration and live coverage](https://trafficfield.github.io/?view=plots&panel=history) on five networks. This figure uses a separate development period.
 
-This repository contains the English website and the data needed to display its results. The research code and model weights remain private.
+The website includes the protocol, results and 32-frame excerpts for all eight networks. Each replay shows a single layout and run. On the US freeway networks, location numbers are display indices and reference values are rounded to two decimals. We are still deciding which research tools and implementations to release.
 
 ### Data credits
 
 - Data source: pNEUMA – open-traffic.epfl.ch. [Barmpounakis and Geroliminis](https://doi.org/10.1016/j.trc.2019.11.023), [dataset](https://zenodo.org/records/10491409), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Tracks were rasterized and aggregated into directional segments and time intervals.
 - [Hong Kong Transport Department](https://data.gov.hk/en-data/dataset/hk-td-sm_4-traffic-data-strategic-major-roads), Government of the Hong Kong Special Administrative Region, [DATA.GOV.HK](https://data.gov.hk/en/terms-and-conditions). Readings were aggregated into five-minute intervals. The Government and relevant organisations retain intellectual property rights in their data.
-- Map geometry derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). See the website for the remaining benchmark sources.
+- [Chicago Traffic Tracker](https://data.cityofchicago.org/d/4g9f-3jbs) · Chicago Department of Transportation. Bus GPS samples were aligned by segment and time. [City data terms](https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html).
+- California freeway observations from [Caltrans PeMS](https://pems.dot.ca.gov/). METR-LA via [IGNNK](https://github.com/Kaimaoge/IGNNK/tree/09fbcee3789de13ff2767f7244b9dcd81db12e90/data/metr), PEMS-BAY via [DCRNN](https://github.com/liyaguang/DCRNN), PeMS04 and PeMS08 via [ASTGNN](https://github.com/guoshnBJTU/ASTGNN). PeMS04 and PeMS08 station locations were inferred using [EvoXXLTraffic](https://huggingface.co/datasets/yind7/EvoXXLTraffic) ([CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)).
+- SEA-LOOP via [KITS](https://github.com/Sam1224/KITS). [Data provided by WSDOT](https://wsdot.wa.gov/about/policies/use-travel-information). Locations are approximated from mileposts.
+- Map geometry derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/).
+
+These excerpts are for research visualization. For source data and terms, use the original providers above.
+
+<details>
+<summary>City of Chicago notice</summary>
+
+This site provides applications using data that has been modified for use from its original source, www.cityofchicago.org, the official website of the City of Chicago. The City of Chicago makes no claims as to the content, accuracy, timeliness, or completeness of any of the data provided at this site. The data provided at this site is subject to change at any time. It is understood that the data provided at this site is being used at one’s own risk.
+
+</details>
