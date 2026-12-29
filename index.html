@@ -51,7 +51,13 @@ small,.fine{font-size:12.5px;color:var(--sub)}
 #intro p{margin-top:7px;color:var(--sub);font-size:14px;max-width:99ch}
 [data-page=map] #controls{border-top:none;padding-bottom:12px}
 [data-page=plots] #intro{align-items:center}
+[data-page=plots] #intro .switch{flex-wrap:wrap}
 [data-page=plots] #controls{grid-template-columns:repeat(2,minmax(0,225px))}
+@media(min-width:821px){
+  [data-page=plots] #controls:has(#plotMethod){grid-template-columns:1fr 1fr 1.45fr 1.45fr}
+}
+.control:is([for=plotMethod],[for=compare]) span:before{content:"";display:inline-block;width:25px;margin:0 7px 3px 0;border-top:2px solid var(--ink)}
+.control[for=compare] span:before{border-top-style:dashed}
 .method-note{font-size:14px;color:#36455d;padding:12px 0;min-height:46px;line-height:1.65;border-bottom:1px solid var(--line);text-wrap:pretty}
 .switch,.switch button{display:inline-flex;align-items:center;justify-content:center}
 .switch{padding:3px;background:#eff1f6;border-radius:8px;gap:2px}
@@ -63,7 +69,9 @@ small,.fine{font-size:12.5px;color:var(--sub)}
 .analysis h3 small,.chart h3 small{font-weight:400}
 
 #controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:16px;border-block:1px solid var(--line);padding:15px 0 17px}
-#controls:where(:has(#method)){grid-template-columns:1.05fr 1.65fr 1fr .85fr 1.22fr}
+#controls:where(:has(#method)){grid-template-columns:1fr 1.85fr .9fr .95fr}
+#controls:where(:has(#method):has(>label:nth-child(5))){grid-template-columns:1fr 1.8fr .9fr 1fr .95fr}
+#controls:where(:has(#method):has(>label:nth-child(6))){grid-template-columns:1fr 1.85fr .95fr .9fr .9fr 1.1fr}
 #controls:where(:has(>label:nth-child(2):last-child)){grid-template-columns:repeat(2,minmax(0,210px))}
 .control{display:grid;min-width:0;gap:5px}
 .control span{font-size:12px;line-height:1.3;font-weight:560;color:var(--sub)}
@@ -119,37 +127,30 @@ details[open] summary:after{content:"−"}
 .legends details[open]{width:100%}
 .legends details[open] summary{text-align:right}
 .legends p{max-width:100ch;margin:6px 0}
-.numbers{display:flex;align-items:center;flex-wrap:wrap;gap:15px;justify-content:space-between;padding:17px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
-.numbers span{display:block;font-size:12px;color:var(--sub)}
-.numbers strong{font-size:20px;font-weight:590;letter-spacing:-.018em}
-.numbers button{color:var(--accent);gap:2px}
-@media(max-width:650px){
-  .numbers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  .numbers strong{font-size:17px}
-  .numbers button{width:max-content;padding:0}
-}
+.compare-link{color:var(--accent);padding-inline:0;gap:2px}
+.legends .compare-link svg{height:14px}
+#locKey strong{font-weight:550;color:var(--ink)}
+#studyPanel{border-top:2px solid #b8c3d4}
+#studyPanel .rank:before{content:"–"}
+#studyPanel td:first-of-type,.caption{color:var(--sub)}
+.caption{margin:12px 0 0;font-size:13px;line-height:1.65}
+#netDetail{padding:4px 0 10px;max-width:88ch}
 .focus-head{padding:26px 0 10px;justify-content:flex-start}
 .focus-head .inline:last-child{margin-left:auto;gap:18px}
 .focus{border-top:1px solid var(--line)}
 .focus+.focus{margin-top:18px}
 .focus .analysis{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 4%;padding:14px 0}
-.focus .cols-3{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:2%}
 .trends{display:contents}
 .trace svg{cursor:crosshair}
 .focus h3{font-size:15px;min-height:24px}
 #netDetail{font-size:13px;color:var(--sub)}
-@media(max-width:1050px){
-.focus .cols-3{grid-template-columns:repeat(2,minmax(0,1fr))}
-.focus .cols-3 .scatter{grid-column:1/-1;width:48%;justify-self:center}
-}
 @media(max-width:720px){
 .focus .analysis{grid-template-columns:minmax(0,1fr);gap:16px}
-.focus .cols-3 .scatter{width:100%}
 .focus-head .inline:last-child{margin-left:0}
 }
 .focus-head .inline{max-width:100%}
 .source{font-size:12.5px;color:var(--sub)}
-#direction{max-width:min(480px,66vw)}
+#direction{max-width:min(440px,62vw)}
 .analysis,.charts{display:grid;grid-template-columns:1.22fr 1fr;gap:4%;padding:23px 0 13px}
 .analysis h3,.chart h3{display:flex;gap:15px;align-items:center}
 .key,.plotkey{font-size:12px;color:var(--sub);gap:6px;font-weight:400}
@@ -186,7 +187,15 @@ tbody td.best{font-weight:700;color:var(--accent)}
 .credits-line p{max-width:78ch;line-height:1.6;margin-top:8px}
 .credits-line p a{text-decoration:underline;text-underline-offset:2px}
 .subheading.plots{gap:20px;flex-wrap:wrap}
-.plots .control{min-width:clamp(165px,17vw,260px)}
+.coverage .chart:only-child{grid-column:1/-1;max-width:735px;width:100%;margin:auto}
+.coverage .plot{font-size:12.5px}
+.coverage .chart{position:relative}
+.coverage circle:is(:hover,:focus){stroke-width:4px}
+.chart-readout{position:absolute;z-index:2;pointer-events:none;bottom:3%;font-size:12px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#fffffff7;box-shadow:0 3px 14px #19223910}
+.chart-readout div{display:grid;grid-template-columns:repeat(2,minmax(48px,auto)) minmax(48px,auto);text-align:right;gap:3px 12px;font-variant-numeric:tabular-nums}
+.chart-readout span:nth-child(3n+1){text-align:left}
+.chart-readout b{font-weight:600}
+@media(hover:none){.chart-readout{display:none}}
 .plots>button{margin-left:auto}
 .plotkey{gap:20px;flex-wrap:wrap}
 .plotkey span:before{margin:0 6px 4px 0}
@@ -194,9 +203,50 @@ tbody td.best{font-weight:700;color:var(--accent)}
 .chart{min-width:0}
 .chart h3{margin-bottom:10px}
 .chart small{display:block}
-.chart button{display:block;text-align:right;font-size:12px}
-.chart table :is(td,th){padding:6px}
-
+.survey{margin:0}
+.survey .table-head{padding-bottom:7px}
+.survey figcaption,.survey p{color:var(--sub);font-size:13px;line-height:1.65;text-wrap:pretty}
+.survey .table-head button{color:var(--sub);font-size:13px}
+.survey-grid{display:grid;grid-template-columns:155px repeat(5,minmax(0,1fr));margin:26px 0 12px}
+.survey-grid h3{text-align:center;font-size:15px;margin-bottom:6px}
+.survey-grid .plot{font-size:15.5px}
+.survey-grid section{display:grid;text-align:center;min-width:0}
+/* Labels and counts must share each baseline, including when a caption wraps. */
+@media(min-width:1100px){
+  .survey-grid{grid-template-rows:var(--survey-title,32px) auto repeat(5,var(--survey-row,36px)) auto}
+  .survey-grid section{grid-row:1/-1;grid-template-rows:subgrid}
+}
+.survey-grid section>div{display:flex;align-items:center;justify-content:center;border-bottom:1px solid #e8edf3}
+.survey-grid .survey-labels :is(h3,div){text-align:left;justify-content:flex-start;font-size:13px}
+.survey-grid .axes{flex-direction:column;align-items:flex-start;color:var(--sub);padding-top:clamp(34px,6vw,95px);line-height:1.7}
+.survey-grid .axes span+span{font-size:12px}
+.survey-grid .goal{background:#f4f7fb;color:#465574;font-size:13px;border-top:1px dotted #9aa7b9}
+.survey-grid .survey-labels .goal{padding-left:5px}
+.survey-grid strong{font-weight:560}
+.survey-grid .plan{display:inline-flex;align-items:center;gap:8px;font-weight:500;font-size:13px}
+.survey-grid .plan svg{width:30px;overflow:visible}
+.survey-grid [data-survey] span{display:none}
+.survey-grid [data-survey] .plot{align-self:center}
+.survey-grid .survey-labels .gain-title{border:0;color:var(--sub);line-height:1.5;justify-content:center;align-items:flex-start;flex-direction:column}
+.survey-unit{display:none}
+@media(min-width:821px) and (max-width:1119px){
+  .coverage:has(.chart:nth-child(3):last-child) .chart:first-child{grid-column:1/-1;width:min(100%,550px);justify-self:center}
+  .coverage .plot,.fits .plot{font-size:14.5px}
+}
+@media(min-width:1120px){
+  .coverage:has(.chart:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .coverage:has(.chart:nth-child(3):last-child) .plot{font-size:15.5px}
+}
+@media(max-width:1099px){
+  .survey-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,282px),1fr));gap:32px 5%;margin-top:16px}
+  .survey-grid .survey-labels{display:none}
+  .survey-grid [data-survey] span{display:inline-flex}
+  .survey-grid .gain-title{margin-top:14px;font-size:13px;color:var(--sub)}
+  .survey-grid section>div{justify-content:space-between;padding-inline:6px}
+  .survey-grid .plot{font-size:12px}
+  .survey-unit{display:block;margin-top:18px;font-weight:550;font-size:13px}
+  .survey-grid section{grid-template-rows:26px auto repeat(5,30px)}
+}
 .story{display:grid;grid-template-columns:1fr 2fr;gap:40px;padding:32px 0}
 .feature{display:grid;grid-template-columns:1.1fr 1fr;gap:5%;align-items:center;padding:clamp(32px,3.3vw,56px) 0}
 .statement h1{font-size:clamp(32px,3.56vw,56px);font-weight:700;line-height:1.17;letter-spacing:-.045em}
@@ -220,18 +270,6 @@ tbody td.best{font-weight:700;color:var(--accent)}
 #protocol{padding-top:20px;scroll-margin-top:20px}
 .dataset-source{color:#214ec6;text-decoration:underline;text-decoration-color:#b4c7f2;text-underline-offset:3px}
 .dataset-source:hover{text-decoration-color:currentColor}
-.journey{padding:26px 0 32px;border-block:1px solid var(--line)}
-.roadmap{display:grid;grid-template-columns:2fr 1fr 3fr;margin-top:18px}
-.phase h3{font-size:12.5px;color:#364459;font-weight:590}
-.phase:nth-child(2) h3{color:#244caf}
-.phase ol{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));list-style:none;margin:10px 0 0;padding:0}
-.phase li{font-size:14px;color:#263651;padding:17px 17px 0 0;position:relative;line-height:1.45;text-wrap:pretty}
-.phase li:before{content:"";position:absolute;left:0;right:0;top:0;border-top:1px solid #8491a5}
-.phase li:after{content:"";width:7px;height:7px;position:absolute;top:-4px;left:0;border-radius:50%;border:1px solid #455670;background:#455670}
-.phase:nth-child(2) li:after{background:#2355be;border-color:#2355be;box-shadow:0 0 0 4px #e3eafc}
-.phase:nth-child(n+2) li:before{border-color:#b6c0cf;border-top-style:dashed}
-.phase:last-child li:after{background:white;border-color:#8393a9}
-.phase:last-child li:last-child:before{display:none}
 .story p{max-width:82ch;font-size:15px;line-height:1.72;color:#455268}
 .story p+p{margin-top:10px}
 .heat{font-variant-numeric:tabular-nums;font-size:12px;text-align:center;border-collapse:separate;border-spacing:2px;min-width:975px}
@@ -252,8 +290,20 @@ tbody td.best{font-weight:700;color:var(--accent)}
 .heat td button.first{background:var(--deep);font-weight:640;color:#fff}
 .heat td button:hover{box-shadow:inset 0 0 0 2px #1b2e5e}
 .heat td:last-child{font-weight:640;padding:0 7px}
+.heat th button{font-weight:inherit;text-align:left}
+.heat th button:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.research-grid tr:first-child th[colspan]{font-size:12px;font-weight:550;letter-spacing:.01em;color:var(--sub);padding-block:14px 8px;border-top:1px solid var(--line)}
+.heat .research-grid tr:first-child th{position:static}
+@media(max-width:1060px){
+  .heat{min-width:752px;border-spacing:1px;font-size:11.5px}
+  .heat tbody th[scope=row],.heat thead th[rowspan]:first-child{width:14%;min-width:100px;padding:5px;white-space:normal}
+  .heat td button{padding:6px 1px;font-size:inherit}
+  .heat td:last-child{padding-inline:4px}
+  .heat tbody td:is(:nth-child(7),:nth-child(12),:last-child),.heat thead tr:first-child th:nth-child(n+3),.heat thead tr:last-child th:is(:nth-child(6),:nth-child(11)){border-left-width:6px}
+}
 .fits .chart:only-child{grid-column:1/-1;max-width:825px;width:100%;margin:auto}
-.fits .chart h3{align-items:baseline}
+.fits .chart h3{align-items:baseline;gap:5px 12px;flex-wrap:wrap}
+.fits .chart h3 b{font-weight:600;color:#56657a}
 .about .explain{margin:0 0 30px}
 .about table{white-space:normal;font-size:13px;margin-top:18px}
 .about tbody :is(th,td){text-align:left;min-width:120px}
@@ -264,6 +314,9 @@ tbody td.best{font-weight:700;color:var(--accent)}
   #intro{padding:17px 0}
   #intro h1{font-size:24px}
   #intro p{margin-top:5px}
+  .survey .table-head{padding-top:12px}
+  .survey-grid{margin-top:14px;--survey-title:26px;--survey-row:30px}
+  .survey-grid .axes{padding-top:clamp(18px,4vw,50px)}
   #controls{padding:10px 0 12px}
   .map-top{min-height:46px;padding:8px 0}
   #transport{padding:12px 0 7px}
@@ -281,11 +334,9 @@ tbody td.best{font-weight:700;color:var(--accent)}
   .topline{gap:18px}
   #tabs{gap:13px;font-size:13px}
   .brand{font-size:20px}
-  #controls:where(:has(#method)){grid-template-columns:1fr 1.5fr 1fr .8fr 1.12fr}
   #controls select{font-size:13px;padding-inline:6px}
   .feature{gap:3%}.statement h1{font-size:clamp(29px,3.6vw,36px)}
   .actions{gap:12px}.actions .primary{padding-inline:14px}
-  .phase li{font-size:13px}
 }
 @media(max-width:820px){
   .topline{display:grid;grid-template-areas:"brand actions" "menu menu";grid-template-columns:auto auto;gap:0;padding-top:9px}
@@ -299,16 +350,6 @@ tbody td.best{font-weight:700;color:var(--accent)}
   .statement p{max-width:none;margin-top:12px}
   .statement .actions{margin-top:16px}
   .example{max-width:455px}
-  .roadmap{grid-template-columns:1fr;gap:18px}
-  .phase{display:grid;grid-template-columns:98px 1fr;align-items:baseline}
-  .phase ol{grid-template-columns:1fr;margin:0;gap:0}
-  .phase li{padding:3px 0 9px 21px;font-size:14px}
-  .phase li:last-child{padding-bottom:0}
-  .phase li:before{border:0;border-left:1px solid #abb4c4;left:4px;top:10px;bottom:-12px}
-  .phase li:last-child:before{display:none}
-  .phase li:after{top:9px}
-  .phase:nth-child(n+2) li:before{border-left-style:dashed}
-  .phase h3{font-size:14px}
   .about .story p{font-size:14px}
   #maps{min-width:835px}
   .mapstrip{scroll-snap-type:x proximity}
@@ -339,13 +380,19 @@ tbody td.best{font-weight:700;color:var(--accent)}
   .feature .actions{gap:15px}
   #sample svg{width:19px;height:19px}
   #tabs{gap:13px}
+  .heat{min-width:790px;font-size:12px}
   .heat th:first-child{min-width:0}
+  .heat tbody th[scope=row]{font-size:11.5px}
   .focus-head{gap:10px}
   #controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px}
   #controls .control:last-child:nth-child(odd){grid-column:span 2}
+  #controls [for=method]{grid-row:2;grid-column:1/-1}
+  #controls:has(#method) .control:last-child:nth-child(odd){grid-column:auto}
+  #controls:has(#method):not(:has(#field)) [for=network]{grid-column:1/-1}
+  #controls:has(#method):has(#scope) [for=scope]{grid-column:1/-1}
   #controls select{width:100%}
   .case{font-size:12px}.case i{padding:0 4px}
-  #intro:has(#csv){align-items:start;flex-direction:column}
+  #intro:has(#csv){align-items:center}
   select{font-size:13px}
   .inline,.map-top{gap:9px}
   .inline select{padding:2px;height:31px}
@@ -359,12 +406,17 @@ tbody td.best{font-weight:700;color:var(--accent)}
   #transport #rate{justify-self:start}
   #transport #framepng{justify-self:end}
   .legends{gap:6px 16px}.legends b{width:59px}
-  .plots .control{min-width:0}
-  .subheading.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
-  .plotkey{grid-column:1/-1}
-  .plots>button{margin-left:0;width:fit-content}
+  .subheading.plots{display:grid;grid-template-columns:1fr auto;gap:10px}
+  .plots .plotkey{grid-column:1/-1;gap:12px}
+  .plots>button{grid-row:1;grid-column:2;margin:0}
+  [data-page=plots] #intro .switch:has([data-panel-view=history]){display:grid;grid-template-columns:1fr 1.9fr;width:100%}
+  .survey .table-head{row-gap:4px}
+  .focus-head .inline{gap:7px}
+  .focus-head .inline .control{flex:1;min-width:0}
+  .focus-head .inline select{min-width:0;flex:1}
+  .analysis .plot,.fits .plot,.coverage .plot{font-size:16px}
   th:first-child{position:sticky;left:0;background:white;z-index:1}
-  th:first-child{min-width:110px;max-width:148px;white-space:normal}
+  th:first-child{min-width:126px;max-width:148px;white-space:normal}
   .chart th:first-child{min-width:0}
   .rank{width:20px}
   .about tbody :is(th,td){min-width:80px}
@@ -372,7 +424,7 @@ tbody td.best{font-weight:700;color:var(--accent)}
   #credits{font-size:12px}
 }</style>
 </head>
-<body data-source="static" data-replays="20181101,hk">
+<body data-source="static" data-replays="20181101,hk" data-version="74dbfd5f36ea07ad">
 <div id="console">
   <a href="#content" id="skip" class="skip">Skip to results</a>
   <header class="mast">
@@ -441,8 +493,14 @@ async function get(url,type="json"){
   try{return await promise}catch(e){cache.delete(url);throw e}
 }
 
-function truth(t,i,j=fidx(state.field),source=data){return source.y[(t*source.d.n+i)*(3+source.d.aux)+j]}
+// For detectors with only speed and flow, convert at each location before aggregating.
+const density=(v,q)=>valid(v)&&v>0&&valid(q)&&q>=0?q/v:NaN;
+function truth(t,i,j=fidx(state.field),source=data){
+  const base=(t*source.d.n+i)*(3+source.d.aux);
+  return j===1&&source.ratio?density(source.y[base],source.y[base+2]):source.y[base+j]
+}
 function estimate(t,i,j=fidx(state.field),source=data){
+  if(j===1&&source.ratio)return density(estimate(t,i,0,source),estimate(t,i,2,source));
   const col=source.inv[i];
   // The original archive has a padding column for k. Compact v,q series do not.
   const offset=source.stride===2?(j===2?1:j===0?0:-1):j;
@@ -619,7 +677,7 @@ function pick(x,y,w,h){
   if(best<16**2)selectDirection(id)
 }
 function selectDirection(i){
-  if(i<0||loading)return;
+  if(i<0||loading||state.view!=="map")return;
   state.direction=data.d.ids[i];data.idx=i;$("direction").value=state.direction;
   UI.sync(true);UI.drawTime();UI.paint()
 }
@@ -696,10 +754,13 @@ function metrics(ys,ps){
 if ($("console")) (function () {
 const portable=document.body.dataset.source==="static";
 const publicReplay=document.body.dataset.replays?.split(",");
-let english, toast, mounted="";
+let english, toast, mounted="", resumePlayback=false;
 const t=(zh,en)=>english?en:zh;
 const menu=()=>({about:t("简介","Introduction"),map:t("回放","Replay"),networks:t("总览","Overview"),table:t("方法比较","Compare"),plots:t("图表","Figures")});
-const panels=()=>({coverage:t("观测比例","Coverage"),errors:t("误差矩阵","Error matrix"),training:t("训练曲线","Training")});
+const hasSurvey=!portable&&typeof historyFigure==="function";
+const panels=()=>({coverage:t("观测比例","Coverage"),
+  ...(hasSurvey?{history:t("调查天数与观测站数","Survey days and live stations")}:{ }),
+  errors:t("误差矩阵","Error matrix"),training:t("训练曲线","Training")});
 const styles=()=>({random:t("随机","Random"),spread:t("分散","Dispersed"),cluster:t("聚集","Clustered")});
 const scope=()=>({all:t("全部未测位置","All targets"),fixed:t("固定目标","Fixed targets")});
 const field=k=>({v:t("速度","Speed"),k:t("密度","Density"),q:t("流量","Flow")})[k];
@@ -711,13 +772,13 @@ const method=k=>({
  piecewise:t("分段回归","Piecewise regression"),linear:t("节律线性回归","Rhythm regression"),
  krr:t("核岭 · 共享选参","KRR · shared tuning"),kits_author:t("KITS · 速度","KITS · speed"),
  replicate_state:t("TARA · 跨片段","TARA · cross-clip"),speed_prior:t("TARA · 速度","TARA · speed")
-})[k]||k;
+})[k]||study?.names?.[k]||localData?.names?.[k]||t(...(study?.labels?.[k]||[k,k]));
 // One representative of each family. A differently tuned replay is never attached to a score.
 const family={
  local:0,mean:1,ridge:1,response_krr:1,response_wnn:2,ordinary:1,trl:2,cnp_lee:2,canp_lee:2,ignnk_author:2,kits_full:2,
  nw_shared:1,learned_krr_full:3,piecewise:3,linear:3
 };
-const type=k=>[t("研究中","In development"),t("经典方法","Classical"),t("文献适配","Adapted"),t("内部对照","Internal")][family[k]];
+const type=k=>[t("项目方法","Project model"),t("经典方法","Classical"),t("文献适配","Adapted"),t("内部对照","Internal")][family[k]];
 const network=id=>english?app.sites[id].name:({"20181101":"雅典","20181030":"雅典",hk:"香港",chicago:"芝加哥"})[id]||app.sites[id].name;
 const period=id=>isAth(id)?(id==="20181030"?t("2018-10-30 · 开发","2018-10-30 · development"):"2018-11-01"):app.sites[id].period;
 const interval=id=>{const v=app.sites[id].seconds;return v<60?v+t(" 秒"," s"):v/60+t(" 分钟"," min")};
@@ -728,7 +789,7 @@ const download=icon("M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5");
 const chevron=icon("m10 6 6 6-6 6");
 const btn=(id,text,content=text)=>`<button id="${id}" title="${esc(text)}" aria-label="${esc(text)}">${content}</button>`;
 const select=(id,title,pairs,val)=>`<label class="control" for="${id}"><span>${title}</span><select id="${id}">${opt(pairs,val)}</select></label>`;
-const read=()=>Object.fromEntries(new URLSearchParams(location.search));
+const read=()=>({...Object.fromEntries(new URLSearchParams(location.search)),...(location.hash==="#history"?{panel:"history"}:{})});
 const aliases={intro:"about",home:"about",play:"map",replay:"map",figures:"plots",plates:"plots",overview:"networks",compare:"table"};
 const accepted=(arr,v,fallback)=>arr.find(x=>String(x)===String(v))??fallback;
 const oneOf=(map,v,d)=>accepted(Object.keys(map),v,d);
@@ -740,34 +801,50 @@ function message(text){
 function parse(q){
   if(publicReplay&&(aliases[q.view]||q.view||"map")==="map"&&q.site&&!publicReplay.includes(q.site)&&q.site!=="athens")q={...q,site:publicReplay[0],frame:null,direction:null,z:1,x:.5,y:.5};
   const requested=String(q.site||"20181101").replace(/^state_/,"");
-  const site=oneOf(app.sites,requested==="athens"?q.date:requested,sites[0]);
+  let site=oneOf(app.sites,requested==="athens"?q.date:requested,sites[0]);
   const linked=["site","method","pct","frame","direction","field","style","layout"].some(k=>q[k]!=null);
-  const p=app.sites[site], view=oneOf(menu(),aliases[q.view]||q.view,linked?"map":"about");
+  const view=oneOf(menu(),aliases[q.view]||q.view,linked?"map":"about");
+  if(view!=="map"&&site==="20181030")site=sites[0];
+  const p=app.sites[site];
   const style=oneOf(styles(),({clustered:"cluster",dispersed:"spread"})[q.style]||q.style||q.layout,"random");
   const pct=accepted(app.budgets,q.pct||q.budget,20);
-  const key=oneOf(p.methods,q.method||q.model,"tara"), m=p.methods[key];
-  const k=accepted([...m.fields],q.field,"v");
-  const rep=accepted([...Array(p.nrep[style]).keys()],q.rep,0);
-  const seed=accepted(m.seeds,q.seed,m.seeds[0]);
-  const s={view,site,panel:oneOf(panels(),q.panel,"coverage"),
-    
-    plotMethod:oneOf(family,q.plotMethod,undefined),compare:oneOf(family,q.compare,undefined),method:key,field:k,style,pct,scope:q.scope==="fixed"||q.scope==="1"?"fixed":"all",rep,seed,
+  const wanted=localMethod(q.method||q.model);
+  const key=accepted(available(p,{style,pct}),wanted,"tara");
+  const m=p.methods[key]?replayMeta(p.methods[key],{style,pct}):p;
+  const k=accepted([...mapFields(m)],q.field,"v");
+  const rep=m.single?0:accepted([...Array(p.nrep[style]).keys()],q.rep,0);
+  const seed=m.seeds?accepted(m.seeds,q.seed,m.seeds[0]):null;
+  const s={view,site,panel:oneOf(panels(),q.panel==="diagnose"?"training":q.panel,"coverage"),
+    plotMethod:q.plotMethod,compare:q.compare,method:key,field:k,style,pct,scope:q.scope==="fixed"||q.scope==="1"?"fixed":"all",rep,seed,
     rate:accepted([.5,1,2,4,8],q.rate,4),frame:q.frame,direction:q.direction,
     z:squash(q.z,1,24,1),x:squash(q.x,0,1,.5),y:squash(q.y,0,1,.5),
     summary:q.summary==="macro"?"macro":"cell", order:accepted(["main",...p.fields],q.order,"main")};
-  if(s.view!=="map"&&s.site==="20181030"){s.site=sites[0];s.frame=s.direction=null}
+  if(s.view==="plots"&&s.panel==="coverage"){
+    const choices=plotKeys(s);
+    s.plotMethod=accepted(choices,q.plotMethod,"local");
+    const others=choices.filter(id=>id!==s.plotMethod);
+    s.compare=accepted(others,q.compare,accepted(others,"learned_krr_full",others[0]));
+  }
+  if(s.view!=="map"&&q.site==="20181030")s.frame=s.direction=null;
   return s
 }
+// Keep replay links reproducible. Other views carry only the settings they use.
 function sync(push=false){
-  const q=new URLSearchParams({lang:english?"en":"zh"});
-  for(const [k,v] of Object.entries(state)){
-    if(k==="panel"&&v==="coverage")continue;
-    if(v!=null&&!((k==="summary"&&v==="cell")||(k==="order"&&v==="main")))q.set(k,v)
-  }
-  if(state.view==="about"&&!state.direction&&state.site===sites[0]&&state.pct===20&&state.style==="random"&&state.method==="tara"&&state.field==="v"&&state.scope==="all"&&state.summary==="cell"&&state.panel==="coverage"&&state.frame==null){
-    for(const key of [...q.keys()])if(key!=="lang")q.delete(key)
-  }
-  if("?"+q!==location.search)history[push?"pushState":"replaceState"](null,"","?"+q);
+  const s=state,q=new URLSearchParams({lang:english?"en":"zh"});
+  const keys={
+    about:[],map:["site","method","field","style","pct","scope","rep","seed","frame","direction","rate","z","x","y"],
+    networks:["summary","scope"],table:["site","summary","scope","order"],plots:["panel","site"]
+  }[s.view];
+  if(s.view!=="about")q.set("view",s.view);
+  if(["networks","table"].includes(s.view)&&s.summary==="cell")keys.push("style","pct");
+  if(s.view==="plots"&&!["training","history"].includes(s.panel))keys.push("scope");
+  if(s.view==="plots"&&s.panel==="history")keys.splice(keys.indexOf("site"),1);
+  if(s.view==="plots"&&s.panel==="coverage"&&(s.plotMethod!=="local"||s.compare!=="learned_krr_full"))
+    keys.push("plotMethod","compare");
+  const defaults={summary:"cell",order:"main",scope:"all",panel:"coverage",rate:4,z:1,x:.5,y:.5};
+  for(const k of keys)if(s[k]!=null&&s[k]!==defaults[k])q.set(k,s[k]);
+  const url="?"+q;
+  if(url!==location.search+(location.hash||""))history[push?"pushState":"replaceState"](null,"",url)
 }
 function heading(title,desc="",extra=""){
   $("intro").innerHTML=`<div><h1>${title}</h1>${desc?`<p>${desc}</p>`:""}</div>${extra}`
@@ -786,18 +863,25 @@ function chrome(){
   document.querySelector(".brand").href="?lang="+(english?"en":"zh");
   const filters=[];
   const add=(...args)=>filters.push(select(...args));
-  if(!about&&!net)add("network",t("数据集","Network"),(map&&publicReplay?publicReplay:sites).map(k=>[k,network(k)]),s.site==="20181030"?sites[0]:s.site);
+  if(!about&&!net&&!(plot&&s.panel==="history"))add("network",t("数据集","Network"),(map&&publicReplay?publicReplay:sites).map(k=>[k,network(k)]),s.site==="20181030"?sites[0]:s.site);
   if(map){
-    const menu=Object.keys(p.methods).filter(k=>!["replicate_state","speed_prior"].includes(k)||s.method===k);
-    add("method",t("方法","Method"),menu.map(k=>[k,method(k)]),s.method);
+    const choices=available(p,s).filter(k=>s.method===k||(!["replicate_state","speed_prior"].includes(k)&&!(k==="krr"&&p.methods.response_krr)));
+    filters.push(methodSelect("method",t("方法","Method"),choices,s.method));
+    if(p.methods[s.method].fields.length>1)
+      add("field",t("地图变量","Map variable"),[...mapFields(p.methods[s.method])].map(k=>[k,field(k)]),s.field);
   }
   if(net||s.view==="table")add("summary",t("汇总方式","Summary"),[["cell",t("指定条件","One setting")],["macro",t("15 条件均值","15-setting mean")]],s.summary);
   if(!about&&!plot&&(map||s.summary==="cell")){
     add("style",t("布局","Layout"),Object.entries(styles()),s.style);
     add("pct",t("观测比例","Coverage"),app.budgets.map(k=>[k,k+"%"]),s.pct);
   }
-  if(!about&&!(plot&&s.panel==="training"))add("scope",t("评分范围","Scored locations"),Object.entries(scope()),s.scope);
-  $("controls").hidden=about;
+  if(!about&&!(plot&&["training","history"].includes(s.panel))&&(!map||s.scope==="fixed"))add("scope",t("评分范围","Scored locations"),Object.entries(scope()),s.scope);
+  if(plot&&s.panel==="coverage"){
+    const choices=plotKeys(s);
+    filters.push(methodSelect("plotMethod",t("方法 · 实线","Method · solid"),choices,s.plotMethod),
+      methodSelect("compare",t("对照 · 虚线","Compare with · dashed"),choices,s.compare));
+  }
+  $("controls").hidden=!filters.length;
   $("controls").innerHTML=filters.join("");
   region("methodNote",map?explainMethod(s):"");
   $("credits").innerHTML=`<span>Traffic Field Benchmark · <a href="https://qianyhp.github.io/">Haopeng Deng</a></span>${about?"":`<button data-intro="protocol">${t("评测方法与数据来源","Evaluation and data sources")} ↗</button>`}`;
@@ -809,6 +893,12 @@ function chrome(){
 
 function go(patch, push=true) {
   const next={...state,...patch};
+  if(patch.plotMethod&&patch.plotMethod===state.compare)next.compare=state.plotMethod;
+  if(patch.compare&&patch.compare===state.plotMethod)next.plotMethod=state.compare;
+  if(patch.view==="plots"&&state.view==="map"&&!patch.panel){
+    next.plotMethod=state.method==="tara"?"local":state.method;
+    next.compare=next.plotMethod==="local"?"learned_krr_full":"local";
+  }
   if(next.site!==state.site){
     Object.assign(next,{frame:null,direction:null,x:.5,y:.5,z:1,order:"main"});
   }
@@ -838,17 +928,21 @@ function play(){
   timer=setInterval(()=>frame(state.frame>=a.last?a.first:state.frame+1),Math.max(65,760/state.rate))
 }
 function fail(e){
-  loading=false;halt();$("waiting").hidden=true;$("pane").hidden=true;
+  loading=resumePlayback=false;mounted="";halt();$("waiting").hidden=true;$("pane").hidden=true;
   region("error",t("无法打开这组结果。请检查数据或更换条件。","This result is unavailable. Check the data or select another setting.")+" "+e.message);
 }
 async function loadFrame(s){
   const p=app.sites[s.site], base="data/"+s.site+"/";
   const raster=portable?"map.json":"map.json.gz";
-  const path=portable?base+s.method+"_"+shapeKey(s)+".bin":"pred/"+s.site+"/"+s.method+"/"+shapeKey(s)+"/s"+s.seed+".bin";
+  const meta=replayMeta(p.methods[s.method],s);
+  const path=predictionPath(s,meta);
   const [d,y,a]=await Promise.all([get(base+raster),get(base+"truth.bin","bin"),get(path,"bin")]);
   if(d.site!==s.site||d.t!==p.t||y.length!==d.t*d.n*(3+d.aux))throw Error("Reference mismatch");
-  const m=active(d,s),stride=a.length/(d.t*m.hidden.length);
-  if(![1,3].includes(stride)||fidx(s.field)>=stride)throw Error("Prediction mismatch");
+  const m=active(d,s);
+  if(!m)throw Error("Layout unavailable");
+  const stride=a.length/(d.t*m.hidden.length);
+  if((meta.single&&stride!==meta.fields.length)||![1,2,3].includes(stride)||(stride===1&&meta.fields!=="v")||(stride===2&&meta.fields!=="vq"))
+    throw Error("Prediction mismatch");
   const inv=new Int32Array(d.n).fill(-1),use=new Uint8Array(d.n);
   m.hidden.forEach((id,i)=>inv[id]=i);
   const targets=s.scope==="fixed"?m.fixed:m.hidden;
@@ -856,14 +950,17 @@ async function loadFrame(s){
   return {base,d,y,a,m,stride,inv,use,targets}
 }
 async function render(q,push=false){
-  const ticket=++revision, resume=running()&&q.view==="map";
+  const ticket=++revision, resume=(running()||resumePlayback)&&q.view==="map";
+  resumePlayback=resume;
   loading=true;halt();drag=null;message("");region("error","");
   english=!!publicReplay||(q.lang||read().lang||(portable?"en":"zh"))==="en";
   state=parse(q);
   const s=state;
   if(q.site&&s.site!==q.site&&!String(q.site).startsWith("state_")&&q.site!=="athens")
-    message(t("已切到报告期。","Showing the reporting period."));
-  else if(s.view==="map"&&q.method&&s.method!==q.method)
+    message(publicReplay&&s.view==="map"?"Replay excerpts are available for Athens and Hong Kong.":t("已切到报告期。","Showing the reporting period."));
+  else if(s.view==="plots"&&s.panel==="coverage"&&((q.plotMethod&&s.plotMethod!==q.plotMethod)||(q.compare&&s.compare!==q.compare)))
+    message(t("所选方法没有完整曲线，已显示 "+method(s.plotMethod)+" 和 "+method(s.compare)+"。","No complete curve for this selection. Showing "+method(s.plotMethod)+" and "+method(s.compare)+"."));
+  else if(s.view==="map"&&q.method&&s.method!==localMethod(q.method))
     message(t("没有对应回放，已选择 "+method(s.method)+"。","No matching replay. Showing "+method(s.method)+"."));
   else if(s.view==="map"&&q.field&&q.field!==s.field)
     message(t("这组结果没有该变量，已显示速度。","Variable unavailable. Showing speed."));
@@ -873,8 +970,9 @@ async function render(q,push=false){
   const pane=$("pane");
   try{
     if(s.view==="map"){
-      if(!mounted||mounted!==s.site){pane.hidden=true;$("waiting").hidden=false}
-      else pane.inert=true;
+      pane.inert=true;
+      if(mounted!==s.site){pane.hidden=true;$("waiting").hidden=false}
+      else pane.setAttribute("aria-busy","true");
       const {base,d,y,a,m,stride,inv,use,targets}=await loadFrame(s);
       if(ticket!==revision)return;
       const focus=use[d.focus]?d.focus:targets[Math.floor(targets.length/2)];
@@ -889,11 +987,14 @@ async function render(q,push=false){
       if(track&&(track.first!==seg.first||track.rows.length!==seg.last-seg.first+1))throw Error("Clip mismatch");
       if(d!==data?.d){layers.clear();rasters.clear()}
       const geom=d===data?.d?data.geom:geometry(d);
-      data={d,m,seg,track,idx,geom,base,y,a,inv,use,targets,stride};
+      if(app.sites[s.site].methods[s.method].fields==="vq") { d.vlim[1]=180; d.elim[1]=100 }
+      const ratio=app.sites[s.site].methods[s.method].fields==="vq";
+      data={d,m,seg,track,idx,geom,base,y,a,inv,use,targets,stride,ratio};
       sync();
     }
     if(ticket!==revision)return;
-    pane.inert=false;pane.hidden=false;loading=false;$("waiting").hidden=true;
+    pane.inert=false;pane.hidden=false;pane.removeAttribute("aria-busy");
+    loading=resumePlayback=false;$("waiting").hidden=true;
     mounted=s.view==="map"?s.site:"";
     if(s.view==="map"){mountMap();if(resume)play()}
     if(s.view==="table")ranking();
@@ -921,43 +1022,52 @@ function explainMethod(s){
   const list=outputs.length===1?outputs[0]:outputs.slice(0,-1).join(t("、",", "))+t("和"," and ")+outputs.at(-1);
   const zh=list, en=list.toLowerCase();
   return ({
-    tara:t(`TARA 为每个未测位置学习该参考哪些站、哪些时刻的车速。它用这些读数寻找相似的历史路况，越相似的记录对当前${zh}的估计影响越大。`,
-      `For each unobserved location, TARA learns which stations and times to pay attention to. It looks for similar traffic in the past and gives closer matches more weight when estimating ${en}.`),
-    mean:t(`历史均值直接把每个位置过去的平均${zh}当作当前值。即使今天车速突然下降，估计值也不会变。`,
-      `Historical mean uses each location’s average ${en} from the survey. A sudden slowdown today leaves this estimate unchanged.`),
-    ridge:t(`岭回归把各站近期的车速和缺测情况按固定权重组合起来，估计未测位置的${zh}。每个位置的权重都从历史记录中学得。`,
-      `Ridge learns a fixed set of weights for each target. It combines recent speeds with indicators of which readings are missing to estimate ${en}.`),
-    krr:t(`核岭回归先看最近的车速变化与各段历史记录有多相似，再用学到的权重把这些相似度换算成未测位置的${zh}。`,
-      `Kernel ridge regression compares recent speeds with past patterns and learns how to turn those similarities into estimates of ${en}.`),
-    nw_shared:t(`Nadaraya–Watson 用所有已测站的近期车速寻找相似的历史片段。各个未测位置都参考这批片段，越相似的片段在估计${zh}时权重越大。`,
-      `Nadaraya–Watson compares the recent speeds across all observed stations with the survey. Closer matches contribute more to the estimated ${en}.`),
-    piecewise:t(`分段回归区分车速比平时快还是慢，也区分加速和减速。估计${zh}时，它更看重那些与目标位置的联系在多段历史记录中反复出现的站。`,
-      `Piecewise regression treats faster and slower traffic differently, as well as rising and falling speeds. It favors stations with recurring links to the target when estimating ${en}.`),
-    linear:t(`节律线性回归把车速变化拆成重复出现的节律和每次独有的波动，再看它们在不同位置如何一起变化，据此估计${zh}。`,
-      `Rhythm regression separates recurring patterns from local fluctuations and uses their links across locations to estimate ${en}.`),
-    ordinary:t("普通克里金从历史记录中找出哪些位置的车速经常一起变化，再据此对各站当前的车速加权，估计未测位置的速度。",
-      "Ordinary kriging uses only the current speeds. It weights them according to how often speeds at different locations rose and fell together in the past."),
-    ignnk_author:t("IGNNK 在训练时遮住一部分站，让速度信息沿路网向两个方向传递，学习补出未测位置的速度。",
-      "IGNNK hides some stations during training and learns to recover missing speeds by passing information in both directions along the network."),
-    kits_author:t("KITS 在训练中逐渐增加虚拟观测点，先从已知速度推断缺失速度，再反过来检查能否还原已知读数。",
-      "KITS adds virtual locations during training. It estimates missing speeds, then checks how well those estimates recover the original readings."),
-    cnp_lee:t(`CNP 把各站的读数汇成一份全网路况摘要，再结合每个未测位置自身的特征，估计那里的${zh}。`,
-      `CNP summarizes the observed readings once for the entire network. It combines that summary with each target’s information to estimate ${en}.`),
-    canp_lee:t(`CANP 用注意力机制为每个未测位置挑选更有用的读数。即使两个位置相邻，估计它们的${zh}时也可能主要参考不同的站。`,
-      `CANP lets each target focus on different readings. Even neighboring locations can rely on different stations to estimate ${en}.`),
-    speed_prior:t("这一版 TARA 只学习速度。它为每个目标挑选有用的观测，再参考历史上相似时刻的速度。","This version of TARA learns from speed alone. It weighs the observations for each target and retrieves speeds from similar times in the survey."),
-    replicate_state:t("这一版 TARA 还会比较不同录像，减少在各段录像中表现不一致的观测对速度、密度和流量估计的影响。","This version of TARA gives less weight to relationships that change across recordings when estimating speed, density and flow.")
-  })[s.method]
+    tara:t(`TARA 为每个目标位置学习哪些站、哪些时刻的速度更有用，据此寻找历史上相似的路况，估计${zh}。`,
+      `TARA learns which stations and times matter for each target, then uses similar past conditions to estimate ${en}.`),
+    mean:t(`历史均值用每个位置过去的平均${zh}作为估计，不随实时读数变化。`,`Historical mean uses each location’s past average ${en}, independent of live readings.`),
+    ridge:t(`岭回归按历史数据学到的权重组合各站近期速度和缺测情况，估计${zh}。`,
+      `Ridge uses a learned linear combination of recent speeds and missing readings to estimate ${en}.`),
+    trl:t(`Tucker 张量回归将观测站和时间的信息压缩到较少的维度，再组合这些特征估计${zh}。`,
+      `Tucker regression compresses station and time patterns, then combines them to estimate ${en}.`),
+    response_krr:t(`RBF 核岭回归根据车速模式的相似程度组合历史样本，按变量分别选取参数来估计${zh}。`,
+      `RBF kernel ridge regression combines similar historical speed patterns to estimate ${en}, tuning each variable separately.`),
+    response_wnn:t(`wNNSel-m 用与目标位置相关的读数寻找相似的历史时段，按相似程度加权估计${zh}。`,
+      `wNNSel-m uses readings correlated with the target to find similar historical windows and estimate ${en}.`),
+    learned_krr_full:t(`学习核岭回归从历史观测中学习如何比较两段路况。每个变量共用一套相似度规则，分别估计各位置的${zh}。`,
+      `Learned KRR learns how to compare traffic patterns. It shares one similarity rule per variable across locations to estimate ${en}.`),
+    kits_full:t("KITS 在训练时加入虚拟站，利用观测站和未测位置之间的双向重建来估计速度。","KITS adds virtual stations during training and learns to recover speed in both directions between observed and withheld locations."),
+    krr:t(`核岭回归比较近期速度与历史路况的相似度，再用回归权重估计${zh}。`,
+      `Kernel ridge regression weights similarities between recent and historical speeds to estimate ${en}.`),
+    nw_shared:t(`Nadaraya–Watson 为所有目标选用同一批相似的历史路况，加权平均得到${zh}。`,
+      `Nadaraya–Watson uses the same set of similar past conditions to estimate ${en} at every target.`),
+    piecewise:t(`分段回归根据速度高低和变化方向，选择历史关联稳定的观测站来估计${zh}。`,
+      `Piecewise regression uses speed levels and trends at consistently informative stations to estimate ${en}.`),
+    linear:t(`节律线性回归把周期变化与短时波动分开，利用两者的空间关联估计${zh}。`,
+      `Rhythm regression uses spatial relationships in recurring patterns and short-term variation to estimate ${en}.`),
+    ordinary:t("普通克里金依据历史车速的空间协方差，给当前各站速度加权。","Ordinary kriging weights current speeds using spatial covariance estimated from past speeds."),
+    ignnk_author:t("IGNNK 训练时随机遮住部分站点，通过路网双向传递信息来恢复速度。","IGNNK masks stations during training and passes information both ways through the network to recover speed."),
+    kits_author:t("KITS 在训练中加入虚拟站，交替学习从已知速度推断未测速度和反向重建。","KITS adds virtual stations during training and learns to reconstruct speeds in both directions between observed and withheld locations."),
+    cnp_lee:t(`CNP 将所有观测汇总后，结合每个目标位置的特征估计${zh}。`,
+      `CNP combines a single summary of all observations with each target’s features to estimate ${en}.`),
+    canp_lee:t(`CANP 用注意力机制为每个目标位置选取有用的观测，估计${zh}。`,
+      `CANP uses attention to select relevant readings for each target and estimate ${en}.`),
+    speed_prior:t("速度版 TARA 只用速度标签训练，按目标位置选择相似的历史片段。","Speed-only TARA learns from speed labels and selects similar periods for each target."),
+    replicate_state:t("跨片段 TARA 比较多段录像，降低关联不稳定的观测对速度、密度和流量估计的影响。","Cross-clip TARA downweights inconsistent links across recordings when estimating speed, density and flow.")
+  })[s.method]||t(...(localData?.descriptions?.[s.method]||study?.descriptions?.[s.method]||["",""])).replace("{fields}",t(zh,en))
 }
 function mountMap(){
-  const s=state,{d,seg,geom,m}=data,p=app.sites[s.site],meta=p.methods[s.method];
+  const s=state,{d,seg,geom,m}=data,p=app.sites[s.site],meta=replayMeta(p.methods[s.method],s);
   const tags=[network(s.site),portable&&!d.track?spanName(seg,d):period(s.site),interval(s.site)],cases=[];
   if(d.spans.length>1)cases.push(select("span",t("片段","Clip"),d.spans.map(x=>[x.first,spanName(x,d)]),seg.first));
   else if(d.track||!portable)tags.push(spanName(seg,d));
-  if(p.nrep[s.style]>1)cases.push(select("rep",t("布点","Draw"),Array.from({length:p.nrep[s.style]},(_,i)=>[i,(i+1)+" / "+p.nrep[s.style]]),s.rep));
+  if(!meta.single&&p.nrep[s.style]>1)cases.push(select("rep",t("布点","Draw"),Array.from({length:p.nrep[s.style]},(_,i)=>[i,(i+1)+" / "+p.nrep[s.style]]),s.rep));
   if(meta.seeds.length>1)cases.push(select("seed",t("种子","Seed"),meta.seeds.map(n=>[n,n]),s.seed));
 
-  if(portable)tags.push(t("示例片段","Excerpt"));
+  if(meta.refit)tags.push(t("复跑示例",portable?"Refit excerpt":"Refit example"));
+  else if(portable)tags.push(t("示例片段","Excerpt"));
+  else if(meta.local)tags.push(t("研究回放","Research replay"));
+  if(meta.single&&!portable)tags.push(t("布点 1","Draw 1")+(s.seed?t(" · 种子 "," · Seed ")+s.seed:""));
+  if(data.ratio&&s.field==="k")tags.push("k = q/v");
   const title=heads(d);
   const dir=d.ids.map((id,i)=>[id,id+" · "+(data.inv[i]<0?t("观测","Observed"):data.use[i]?t("目标","Target"):t("未评分","Unscored"))+(d.names[i]?" · "+d.names[i]:"")]);
   const coverage=p.sites===d.n?"":t(
@@ -981,10 +1091,10 @@ function mountMap(){
     ${btn("framepng",t("保存五联图","Save five maps"),download)}</div>
     <div class="legends">${keys(d,s)}<details><summary>${t("读图","Map key")}</summary>
     <p>${note} ${t("模型实时收到的只有车速和读数是否缺失。","Only observed speed and its availability are live inputs.")}</p>
-    <p>${sourceNote(s.site)}</p></details></div></section>
-  ${periodStats(p,m,s)}
+    <p>${sourceNote(s.site)}</p></details>
+    <button data-view="table" class="compare-link">${t("比较方法","Compare methods")}${chevron}</button></div></section>
   ${[false,true].map(whole=>{
-    const id=whole?"net":"loc",vars=meta.fields;
+    const id=whole?"net":"loc",vars=mapFields(meta);
     return `<section class="focus">
       <div class="focus-head"><h2>${whole?t("全网","Network"):t("单个位置","Location")}</h2>
       ${whole?"":`<div class="inline">${select("direction",t("位置","Location"),dir,s.direction)}${btn("locate",t("定位","Locate"))}</div>`}
@@ -999,18 +1109,6 @@ function mountMap(){
   drawTime();paint();if(s.z>2)detailMap()
 }
 
-function periodStats(p,m,s){
-  const r=score(p,s),k=s.field,u=unit(k);
-  if(!r)throw Error("Missing period");
-  const pair=(name,value,suffix="")=>`<div><span>${name}</span><strong>${value}</strong> <small>${suffix}</small></div>`;
-  const seed=r.seeds>1?t(" × "+r.seeds+" 个种子"," × "+r.seeds+" seeds"):"";
-  return `<section class="numbers"><div><b>${t("整期结果","Full period")}</b><span>${r.layouts} ${t("套布点","draws")}${seed}</span></div>
-    ${pair(t("开放站","Open stations"),m.k,"/ "+p.sites)}
-    ${pair(field(k)+" RMSE",fmt(r[k+"_rmse"],3),u)}${pair("MAE",fmt(r[k+"_mae"],3),u)}${pair("R²",fmt(r[k+"_r2"],3))}
-    ${valid(r.three)||valid(r.vq)?pair(scoreName(s.site),fmt(r.three??r.vq,5)):""}
-    <button data-view="table" class="inline">${t("比较方法","Compare")}${chevron}</button>
-  </section>`
-}
 function paint(){
   if(!data||loading||state.view!=="map")return;
   const {d,geom,seg,m}=data,s=state,n=s.frame,st=stats(n);
@@ -1033,7 +1131,10 @@ function paint(){
   label("scale",fmt(s.z,s.z===1?0:1)+"×");
   $("minus").disabled=s.z<=1;$("plus").disabled=s.z>=24;
   $("prev").disabled=n===seg.first;$("next").disabled=n===seg.last;
-  markInstant(n,seg)
+  markInstant(n,seg);
+  const j=fidx(state.field), reading=value=>valid(value)?fmt(value)+" "+unit(state.field):"—";
+  label("locRef",reading(truth(n,data.idx,j)));
+  if($("locEst"))label("locEst",reading(estimate(n,data.idx,j)));
 }
 function markInstant(n,seg){
   for(const cursor of document.querySelectorAll(".trends .cursor")){const cx=50+(n-seg.first)/Math.max(1,seg.last-seg.first)*510;cursor.setAttribute("x1",cx);cursor.setAttribute("x2",cx)}
@@ -1042,6 +1143,7 @@ function markInstant(n,seg){
   }
 }
 const colorsPlot=["#254eb0","#c45526","#657086","#8156ad","#3481a8"];
+const layoutColors=["#2555a2","#006f67","#b34919"];
 const line=(a,b,x,y,c="#e3e6eb")=>`<line x1="${a}" y1="${b}" x2="${x}" y2="${y}" stroke="${c}"/>`;
 const txt=(x,y,v,align="middle")=>`<text x="${x}" y="${y}" text-anchor="${align}">${esc(v)}</text>`;
 const svg=(w,h,html,title)=>`<svg class="plot" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(title)}" viewBox="0 0 ${w} ${h}"><title>${esc(title)}</title>${html}</svg>`;
@@ -1087,6 +1189,35 @@ function targetMean(t,vars,source=data){
   }
   return {ref,est,n,km:byLength?denom/1000:null}
 }
+// For the trajectory network keep the surveyed length constant. The blue curve
+// counts only recorded traffic. The orange curve changes scored cells only.
+// This is a post-prediction aggregation; references are never used by a model.
+function networkMean(t,vars,source=data){
+  const {d,use}=source;
+  if(source.ratio&&vars==="vkq"){
+    // A stopped vehicle still contributes to the original speed and flow curves.
+    // Use matching pairs for both axes of the flow–density plot.
+    const totals=targetMean(t,"vq",source),diagram=targetMean(t,"kq",source);
+    for(const side of ["ref","est"])totals[side][1]=diagram[side][1];
+    return {...totals,diagram}
+  }
+  if(vars!=="vkq"||!Array.isArray(d.length))return targetMean(t,vars,source);
+  let km=0,vehicles=0,production=0,deltaK=0,deltaQ=0,n=0;
+  for(let i=0;i<d.n;i++){
+    const w=d.length[i]/1000;
+    if(!(w>0))continue;
+    km+=w;
+    const k=truth(t,i,1,source),q=truth(t,i,2,source);
+    if(!valid(k)||!valid(q))continue;
+    vehicles+=w*k;production+=w*q;
+    if(!use[i])continue;
+    const a=estimate(t,i,1,source),b=estimate(t,i,2,source);
+    if(!valid(a)||!valid(b))continue;
+    n++;deltaK+=w*(a-k);deltaQ+=w*(b-q)
+  }
+  const at=(vehicles,production)=>[vehicles>0?production/vehicles:NaN,vehicles/km,production/km];
+  return {ref:at(vehicles,production),est:n?at(vehicles+deltaK,production+deltaQ):[NaN,NaN,NaN],n,km}
+}
 function drawTime(){
   drawScope(false);
   drawScope(true)
@@ -1094,27 +1225,30 @@ function drawTime(){
 function drawScope(whole){
   const {idx,seg,d,use}=data,s=state,id=whole?"net":"loc";
   const ts=Array.from({length:seg.last-seg.first+1},(_,j)=>seg.first+j);
-  const vars=app.sites[s.site].methods[s.method].fields;
-  if(whole&&!data.network)data.network=ts.map(tick=>targetMean(tick,vars));
+  const vars=mapFields(app.sites[s.site].methods[s.method]);
+  const macro=vars==="vkq"&&Array.isArray(d.length);
+  if(whole&&!data.network)data.network=ts.map(tick=>networkMean(tick,vars));
   const readPoint=(j,isEst,col=0)=>whole
     ?data.network[j-seg.first][isEst?"est":"ref"][col]
     :isEst?(use[idx]?estimate(j,idx,col):NaN):truth(j,idx,col);
   const paired=whole||use[idx];
   const speed=vars.length>1?[]:ts.flatMap(j=>[readPoint(j,false),readPoint(j,true)]);
   if(whole){
-    $("netDetail").innerHTML=`<details><summary>${t("汇总口径","Aggregation")}</summary>${vars==="vkq"?
-      t("密度与流量按路段长度加权，平均速度为流量除以密度。每帧仅计算有完整参考的目标位置，覆盖长度可能变化。",
-        "Density and flow are length-weighted. Speed is flow divided by density. Only targets with complete references are paired, so covered length can change."):
-      t("每个时段对参考值和估计值都有效的目标位置取算术平均。有效位置会随时段变化。",
-        "Each interval averages the targets with paired reference and estimated values. The set can change over time.")}</details>`
+    $("netDetail").textContent=macro?
+      t("按固定路网长度汇总记录到的车流。橙线只替换有参考值的未测位置。平均速度为流量与密度之比，片段首尾可能漏录。",
+        "Recorded traffic over a fixed road length. Orange replaces only targets with references. Speed is flow divided by density. Clip edges may be incomplete."):
+      data.ratio?t("速度和流量取未测位置的配对均值。基本图只用可计算密度的断面（k = q/v，速度为正、流量非负）。",
+        "Speed and flow use paired targets. Both diagram axes use detectors with valid density (k = q/v, positive speed and nonnegative flow)."):
+      t("按当前有参考值和估计值的未测位置取平均。","Mean over targets with a reference and estimate in the current interval.")
   }
-  const legend=`<span class="key">${t("参考","Reference")}</span>${paired?`<span class="key estimate">${t("估计","Estimate")}</span>`:""}`;
+  const live=key=>whole?"":` <strong id="${key}"></strong>`;
+  const legend=`<span class="key">${t("参考","Reference")}${live("locRef")}</span>${paired?`<span class="key estimate">${t("估计","Estimate")}${live("locEst")}</span>`:""}`;
   $(id+"Key").innerHTML=legend;
   const seriesBox=$(id+"Series");
   seriesBox.innerHTML=[...vars].map(k=>{
   const ref=ts.map(j=>readPoint(j,false,fidx(k))),est=ts.map(j=>readPoint(j,true,fidx(k)));
   const x=i=>50+510*i/Math.max(1,ts.length-1),{html,y}=axis(...extent([...ref,...est]));
-  const title=(whole?t("平均","Mean "):"")+field(k)+" ("+unit(k)+")";
+  const title=(whole?t("平均","Mean "):"")+field(k)+" ("+unit(k)+")"+(k==="k"&&data.ratio?" · q/v":"");
   const at=Array.from(new Set([0,Math.floor(ts.length/2),ts.length-1]));
   const draw=html+series(ref,x,y,colorsPlot[0])+series(est,x,y,colorsPlot[1])+
     '<line class="cursor" y1="19" y2="183" stroke="#1b243a" stroke-dasharray="3 3"/>'+
@@ -1132,7 +1266,8 @@ function drawScope(whole){
     if(first){
       for(const i of [0,1]){
         if(i&&!paired)continue;
-        points.push([readPoint(j,i,fidx(first)),readPoint(j,i,2),j,i])
+        const pair=whole&&data.network[j-seg.first].diagram?.[i?"est":"ref"];
+        points.push(pair?[pair[1],pair[2],j,i]:[readPoint(j,i,fidx(first)),readPoint(j,i,2),j,i])
       }
     }else if(paired)points.push([readPoint(j,false),readPoint(j,true),j,0])
   }
@@ -1144,12 +1279,46 @@ function drawScope(whole){
   content+=[l,(l+r)/2,r].map(v=>txt(sx(v),207,fmt(v,1))).join("");
   content+=pairs.map(([u,v,j,i])=>`<circle cx="${sx(u)}" cy="${ax.y(v)}" fill="${colorsPlot[i]}" fill-opacity=".66" data-t="${j}"/>`).join("");
   const axisNames=first?field(first)+" ("+unit(first)+") × "+field(last)+" ("+unit(last)+")":t("参考 × 估计","Reference × estimate")+" (km/h)";
-  const caption=first==="k"?(whole?t("未测路段基本图","Flow–density · targets"):t("路段基本图","Flow–density diagram")):axisNames;
+  const caption=first==="k"?(whole&&macro?t("观测路网宏观基本图","MFD of the observed network"):t("流量–密度图","Flow–density diagram")):axisNames;
   $(id+"Scatter").innerHTML=`<h3>${caption}${first==="k"?`<small>${axisNames}</small>`:""}</h3>${pairs.length?svg(583,220,content,caption):`<p>${t("此位置没有配对数据。","No paired values at this location.")}</p>`}`
 }
 
 const localMethod=k=>k==="local"?"tara":k;
-const canReplay=(site,k)=>(!publicReplay||publicReplay.includes(site))&&Object.hasOwn(app.sites[site].methods,localMethod(k));
+const mapFields=m=>m.fields==="vq"?"vkq":m.fields;
+// An existing Athens example may have multiple draws and seeds at just one setting.
+function replayMeta(meta,s){
+  if(!meta.sample||meta.style===s.style&&meta.pct===s.pct)return meta;
+  return {...meta,seeds:[41],single:true}
+}
+function predictionPath(s,meta){
+  const file=s.method+"_"+s.style+"_"+s.pct;
+  if(portable)return "data/"+s.site+"/"+file+"_0.bin";
+  if(meta.refit)return "data/refit/"+s.site+"/"+s.method+"/"+s.style+"_"+s.pct+".bin";
+  if(meta.local)return "local/"+s.site+"/"+(meta.single?file:s.method+"_"+s.rep+"_"+s.seed)+".bin";
+  return "pred/"+s.site+"/"+s.method+"/"+shapeKey(s)+"/s"+s.seed+".bin"
+}
+const available=(p,s)=>Object.keys(p.methods).filter(k=>{
+  const m=p.methods[k];
+  return !m.local||m.sample||m.style===s.style&&m.pct===s.pct
+});
+function methodSelect(id,title,keys,val){
+  const pair=k=>[k,method(k)];
+  const group=(label,ids)=>ids.length?'<optgroup label="'+esc(label)+'">'+opt(ids.map(pair),val)+'</optgroup>':"";
+  const base=[],more=[],speed=[],p=app.sites[state.site];
+  // The order is stable when ranking or layout changes. Output support is independent of rank.
+  const order=Object.keys(family).map(k=>id==="method"?localMethod(k):k);
+  for(const k of new Set([...order.filter(k=>keys.includes(k)),...keys])){
+    const m=p.methods[k];
+    if(id==="method"&&p.fields!=="v"&&m.fields==="v")speed.push(k);
+    else if(k==="common"||Object.hasOwn(study?.names||{},k)||m?.local||(k==="cnp_lee"&&!isAth(state.site)))more.push(k);
+    else base.push(k)
+  }
+  const options=more.length||speed.length?
+    group(t("基准方法","Benchmark"),base)+group(t("仅速度","Speed only"),speed)+group(t("补充对照","Additional comparisons"),more):
+    opt(base.map(pair),val);
+  return '<label class="control" for="'+id+'"><span>'+title+'</span><select id="'+id+'">'+options+'</select></label>'
+}
+const canReplay=(site,k)=>(!publicReplay||publicReplay.includes(site))&&available(app.sites[site],state).includes(localMethod(k));
 function cell(site=state.site,patch={}){
   const a={...state,...patch};
   const macro=a.summary==="macro";
@@ -1164,35 +1333,83 @@ function ranked(r,order="main"){
   return Object.keys(family).filter(k=>valid(value(r,k,order))).sort((a,b)=>value(r,a,order)-value(r,b,order)||a.localeCompare(b))
 }
 const precision=(r,k="main")=>k==="main"&&r.metric!=="v_rmse"?5:3;
-const table=(head,body)=>`<div class="grid-scroll"><table><thead><tr>${head.map(x=>`<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${body.join("")}</tbody></table></div>`;
+const table=(head,body,extra="")=>`<div class="grid-scroll"><table><thead><tr>${head.map(x=>`<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${body.join("")}</tbody>${extra}</table></div>`;
 const labelScope=()=>state.summary==="macro"?t("15 条件均值","Mean of 15 settings"):styles()[state.style]+" · "+state.pct+"%";
 const aboutScores=()=>`<details class="explain"><summary>${t("评测方法","Evaluation")}</summary>
   <p>${t("各方法使用同一路网的历史数据。实时输入仅包括所选站点最近 12 个时段的车速及读数是否有效。评测时改变站点数量和布局，只在未开放的位置对照实测值计算误差。","Methods share the same historical data for each network. Live inputs are limited to speed and reading availability at selected stations over the last 12 intervals. We vary the number and placement of stations and score estimates only at withheld locations.")}</p>
   <p>${t("D₃ 评价速度、密度和流量。Dᵥq 评价速度、流量。只在变量同时有效的位置与时刻，将各变量的均方根误差除以该网历史标准差，再取均方根。速度网直接用 km/h。分数只在同一网络内比较。","D₃ combines speed, density and flow. Dᵥq combines speed and flow. On matching location–time pairs, divide each variable’s RMSE by its historical standard deviation and take the root mean square. Speed-only networks use km/h. Compare scores within a network.")}</p>
   <p>${t("观测比例按站数计算，误差按位置计算。一个站可覆盖多个位置。随机布点重复五次，分散和聚集布点各三次。","Coverage counts stations and errors are measured by location. One station can cover several locations. We use five random layouts, three dispersed layouts and three clustered layouts.")}</p>
-  <p>${t("单个条件合并布局排列和训练种子的平方误差与样本数。15 条件均值对五档覆盖、三种布局等权。固定目标只评到 60% 仍未测的位置。横线表示无可比结果。","Each setting pools squared errors and counts across draws and seeds. The 15-setting mean weights three layouts and five coverage levels equally. Fixed targets remain unobserved at 60% coverage. A dash marks an unavailable comparison.")}</p></details>`;
+  <p>${t("单个条件合并布局排列和训练种子的平方误差与样本数。15 条件均值对五档覆盖、三种布局等权。固定目标只评到 60% 仍未测的位置。横线表示无可比结果。","Each setting pools squared errors and counts across draws and seeds. The 15-setting mean weights three layouts and five coverage levels equally. Fixed targets remain unobserved at 60% coverage. A dash marks an unavailable comparison.")}</p>
+  <p>${t("回放展示一次布点和一次估计。标为“复跑”的示例来自相同设置下的独立复现。","Each replay shows one draw and one run. Refit examples use an independent run under the same protocol.")}</p></details>`;
 const downloads=()=>btn("csv",t("导出表格","Export table"),download+" "+t("导出表格","Export table"));
+const study=portable?null:JSON.parse($("localStudy")?.textContent||"null");
+const localData=portable?null:JSON.parse($("localReplay")?.textContent||"null");
+function withLocalReplays(catalog){
+  if(portable)return catalog;
+  const out={...catalog,sites:{}};
+  for(const [id,p] of Object.entries(catalog.sites)){
+    const extra=localData?.extra?.[id],methods={...p.methods,...extra?.methods};
+    const refits=catalog.shared.refit?.examples?.[id]?.seeds||{};
+    for(const [key,seed] of Object.entries(refits)){
+      const k=localMethod(key);
+      if(!methods[k])methods[k]={fields:p.fields,seeds:[seed],single:true,refit:true}
+    }
+    for(const k of localData?.samples?.[id]||[]){
+      methods[k]={fields:p.fields,seeds:[41],local:true,...methods[k],sample:true}
+    }
+    out.sites[id]={...p,methods,scores:p.scores.concat(extra?.scores||[])}
+  }
+  return out
+}
+// Keep the registered method roster, minima, ordering and CSV independent of development runs.
+function researchRows(r){
+  const key=[r.site,r.scope,r.style,r.pct].join("/");
+  const evidence=study?.rows[key];
+  if(!evidence)return [];
+  const rows=Object.entries(study.names).map(([id,name])=>[id,evidence[name]]);
+  rows.push(...Object.entries(study.controls?.[key]||{}));
+  for(const row of localData?.extra?.[r.site]?.scores||[]){
+    if(!isHere(row,r)||Object.hasOwn(study.names,row.method))continue;
+    rows.push([row.method,{main:row.three,v:row.v_rmse,k:row.k_rmse,q:row.q_rmse}])
+  }
+  return rows
+}
+// Plots share the comparison data without changing which rows can win.
+function chartValues(r){
+  return {...Object.fromEntries(ranked(r).map(k=>[k,{main:r.scores[k],...r.parts[k]}])),
+          ...Object.fromEntries(researchRows(r))}
+}
+function plotKeys(s){
+  return Object.keys(chartValues(cell(s.site,{scope:s.scope,summary:"macro"})))
+}
 function ranking(){
   const s=state,r=cell(),p=app.sites[s.site],keys=ranked(r,s.order);
   heading(t("方法比较","Method comparison"),"",downloads());
   const cols=["main",...(p.fields==="v"?[]:[...p.fields])];
-  const labelOrder=k=>k==="main"?scoreName(s.site)+(p.fields==="v"?" (km/h)":""):field(k)+" ("+unit(k)+")";
-  const header=[t("方法","Method"),t("类型","Family"),...cols.map(k=>`<button data-order="${k}" aria-pressed="${s.order===k}">${labelOrder(k)}${s.order===k?" ↓":""}</button>`),t("回放","Replay")];
+  const labelOrder=k=>k==="main"?scoreName(s.site)+(p.fields==="v"?" (km/h)":""):field(k)+" RMSE ("+unit(k)+")";
+  const watch=s.summary==="cell"&&(!publicReplay||publicReplay.includes(s.site));
+  const header=[t("方法","Method"),t("类型","Family"),...cols.map(k=>`<button data-order="${k}" aria-pressed="${s.order===k}">${labelOrder(k)}${s.order===k?" ↓":""}</button>`),...(watch?[t("回放","Replay")]:[])];
   const best=cols.map(k=>Math.min(...keys.map(j=>value(r,j,k)).filter(valid)));
-  const body=keys.map((key,i)=>{
-    const open=s.summary==="cell"&&canReplay(s.site,key);
-    return `<tr ${open?`data-watch="${key}"`:""}><th scope="row"><span class="rank">${i+1}</span>${method(key)}</th><td>${type(key)}</td>${cols.map((k,j)=>{
-      const v=value(r,key,k);
-      return `<td class="${v===best[j]?"best":""}">${fmt(v,precision(r,k))}</td>`
-    }).join("")}<td>${open?`<button aria-label="${t("回放","Replay")} ${method(key)}" data-watch="${key}">${chevron}</button>`:"—"}</td></tr>`
-  });
-  const hint=s.summary==="macro"||keys.some(key=>localMethod(key)===s.method)?"":
+  const research=researchRows(r);
+  function row(key,i,values){
+    const open=watch&&canReplay(s.site,key);
+    const rank=values?"":i+1;
+    const label=values?(key==="cnp_lee"?t("补充实验","Follow-up"):key==="common"?t("消融对照","Ablation"):t("研究对照","Research")):type(key);
+    return `<tr ${open?`data-watch="${key}"`:""}><th scope="row"><span class="rank">${rank}</span>${esc(method(key))}</th><td>${label}</td>${cols.map((k,j)=>{
+      const v=values?values[k]:value(r,key,k);
+      return `<td class="${!values&&v===best[j]?"best":""}">${fmt(v,precision(r,k))}</td>`
+    }).join("")}${watch?`<td>${open?`<button aria-label="${t("回放","Replay")} ${esc(method(key))}" data-watch="${key}">${chevron}</button>`:"—"}</td>`:""}</tr>`
+  }
+  const body=keys.map((k,i)=>row(k,i));
+  const extra=research.length?`<tbody id="studyPanel">${research.map(([k,v])=>row(k,0,v)).join("")}</tbody>`:"";
+  const hint=!watch||keys.some(key=>localMethod(key)===s.method)||research.some(([id])=>id===s.method)?"":
     t(method(s.method)+" 的回放配置未纳入这项排名。","The replay configuration for "+method(s.method)+" is outside this ranking.");
-  $("pane").innerHTML=`<div class="table-head"><h2>${network(s.site)} <span>${period(s.site)}</span></h2><span>${hint}</span></div>${table(header,body)}${aboutScores()}${times(s.site)}`;
+  const note=research.length?`<p class="caption">${t("补充对照不参与排名和表格导出。","Additional comparisons are unranked and excluded from the table export.")}</p>`:"";
+  $("pane").innerHTML=`<div class="table-head"><h2>${network(s.site)} <span>${period(s.site)}</span></h2><span>${hint||t("误差越低越好","Lower error is better")}</span></div>${table(header,body,extra)}${note}${aboutScores()}${times(s.site)}`;
   $("csv").onclick=()=>csv(["method","family",...cols.map(k=>k==="main"?r.metric:k+"_rmse")],keys.map(k=>[method(k),type(k),...cols.map(j=>value(r,k,j))]))
 }
 function times(site){
-  const entries=app.shared.manuscript.latency;
+  const entries=portable?app.shared.latency:app.shared.manuscript.latency;
   const ids=["local","response_krr","learned_krr_full"].filter(k=>entries[site+"/"+k]);
   if(!ids.length)return "";
   return `<details class="explain"><summary>${t("在线重建用时 · 随机 20%","Inference time · random 20%")}</summary>
@@ -1209,12 +1426,16 @@ function networks(){
     return `<tr data-site="${id}"><th scope="row"><button data-site="${id}">${network(id)}</button></th><td>${p.sites}</td><td>${num(p.n)}</td>
       <td>${interval(id)}</td><td>${scoreName(id)}</td><td>${method(best)}</td><td>${fmt(r.scores[best],precision(r))}</td><td>${chevron}</td></tr>`
   });
+  const controls=sites.map(id=>Object.fromEntries(researchRows(cell(id))));
+  const extras=[...new Set(controls.flatMap(row=>Object.keys(row)))];
+  const group=extras.length?`<tbody class="research-grid"><tr><th colspan="${sites.length+1}">${t("补充对照 · 不排名","Additional comparisons · unranked")}</th></tr>
+    ${extras.map(k=>`<tr><th scope="row">${esc(method(k))}</th>${sites.map((id,i)=>`<td>${fmt(controls[i][k]?.main,precision(cell(id)))}</td>`).join("")}</tr>`).join("")}</tbody>`:"";
   $("pane").innerHTML=`<div class="table-head"><h2>${labelScope()}</h2></div>${table(header,rows)}
-    ${aboutScores()}<div class="subheading"><h2>${t("跨网误差矩阵","Method scores by network")}</h2></div>
+    ${aboutScores()}<div class="subheading"><h2>${t("各方法在八个路网上的误差","Method scores by network")}</h2></div>
     ${table([t("方法","Method"),...sites.map(network)],Object.keys(family).map(k=>`<tr><th>${method(k)}</th>${sites.map(id=>{
       const r=cell(id),val=r.scores[k];
       return `<td class="${ranked(r)[0]===k?"best":""}">${fmt(val,precision(r))}</td>`
-    }).join("")}</tr>`))}`;
+    }).join("")}</tr>`),group)}`;
   $("csv").onclick=()=>csv(["method",...sites],Object.keys(family).map(k=>[method(k),...sites.map(id=>cell(id).scores[k])]))
 }
 function csv(head,rows){
@@ -1226,19 +1447,25 @@ function csv(head,rows){
 function errorGrid(){
   const s=state, cols=Object.keys(styles()).flatMap(style=>app.budgets.map(pct=>cell(s.site,{style,pct,summary:"cell"})));
   const overall=cell(s.site,{summary:"macro"}), ids=ranked(overall), prec=precision(overall);
+  const extra=Array.from(new Set(cols.flatMap(c=>researchRows(c).map(([key])=>key))));
+  const values=cols.map(chartValues), averages=chartValues(overall);
   const groups=Object.values(styles()).map(l=>`<th colspan="${app.budgets.length}" scope="colgroup">${l}</th>`).join("");
   const header=`<thead><tr><th rowspan="2">${t("方法","Method")}</th>${groups}<th rowspan="2">${t("均值","Mean")}</th></tr>
     <tr>${cols.map(c=>`<th scope="col">${c.pct}%</th>`).join("")}</tr></thead>`;
-  const body=ids.map(k=>`<tr><th scope="row">${method(k)}</th>${cols.map(c=>{
-    const score=c.scores[k];
-    if(!valid(score))return "<td>—</td>";
-    const rank=ranked(c).findIndex(key=>c.scores[key]===score)+1;
-    const alpha=Math.round(100*(1-(rank-1)/Math.max(1,ids.length-1)));
-    const hint=[method(k),styles()[c.style],c.pct+"%",scoreName(s.site)+" "+fmt(score,prec)].join(" · ");
-    return `<td><button data-setting="${c.style}/${c.pct}" class="${rank===1?"first":""}" style="--tone:${alpha}%" title="${hint}" aria-label="${hint}">${fmt(score,prec===5?3:2)}</button></td>`
-  }).join("")}<td>${fmt(overall.scores[k],prec)}</td></tr>`).join("");
-  $("pane").innerHTML=`<div class="table-head"><h2>${scoreName(s.site)}${overall.metric==="v_rmse"?" (km/h)":""}</h2></div>
-    <div class="grid-scroll"><table class="heat">${header}<tbody>${body}</tbody></table></div>${aboutScores()}`;
+  function row(k,control=false){
+    const trend=averages[k]?`<button data-trend="${k}" aria-label="${t("查看曲线","Plot")} ${esc(method(k))}">${esc(method(k))}</button>`:esc(method(k));
+    return `<tr><th scope="row">${trend}</th>${cols.map((c,i)=>{
+      const score=values[i][k]?.main;
+      if(!valid(score))return '<td class="empty">—</td>';
+      const rank=control?0:ranked(c).findIndex(key=>c.scores[key]===score)+1;
+      const alpha=control?20:Math.round(100*(1-(rank-1)/Math.max(1,ids.length-1)));
+      const hint=[method(k),styles()[c.style],c.pct+"%",scoreName(s.site)+" "+fmt(score,prec)].join(" · ");
+      return `<td><button data-setting="${c.style}/${c.pct}" data-arm="${k}" class="${rank===1?"first":""}" style="--tone:${alpha}%" title="${esc(hint)}" aria-label="${esc(hint)}">${fmt(score,prec===5?3:2)}</button></td>`
+    }).join("")}<td>${fmt(averages[k]?.main,prec)}</td></tr>`
+  }
+  const controls=extra.length?`<tbody class="research-grid"><tr><th colspan="${cols.length+2}">${t("补充对照 · 不排名","Additional comparisons · unranked")}</th></tr>${extra.map(k=>row(k,true)).join("")}</tbody>`:"";
+  $("pane").innerHTML=`<div class="table-head"><h2>${network(s.site)} · ${scoreName(s.site)}${overall.metric==="v_rmse"?" (km/h)":""}</h2></div>
+    <div class="grid-scroll"><table class="heat">${header}<tbody>${ids.map(k=>row(k)).join("")}</tbody>${controls}</table></div>${aboutScores()}`;
 }
 function trainingBlocks(site){
   const key=isAth(site)?"athens":site;
@@ -1247,8 +1474,13 @@ function trainingBlocks(site){
   for(const [id,fit] of Object.entries(app.loss[key])){
     if(["tara","cnp_lee","canp_lee","ignnk_author","kits_author"].includes(id))logs[id]=fit.values
   }
-  return Object.fromEntries(Object.entries(logs).map(([id,runs])=>[id,
-    runs[0].map((_,i)=>mean(runs.map(run=>run[i]))) ]))
+  const traces=app.shared.refit?.traces?.[site];
+  if(traces)for(const id of ["trl","learned_krr_full","common"]){
+    if(traces[id])logs[id]=traces[id]
+  }
+  const curves=Object.fromEntries(Object.entries(logs).map(([id,runs])=>[id,
+    runs[0].map((_,i)=>mean(runs.map(run=>run[i]))) ]));
+  return {...curves,...localData?.learning?.[key]}
 }
 // Even windows are centered halfway between steps. Never shorten a window at the edges.
 function rollingLoss(values,width){
@@ -1257,15 +1489,23 @@ function rollingLoss(values,width){
 function trainingChart(){
   const curves=trainingBlocks(state.site),width=30;
   const kits=t("双向重建 MAE","Bidirectional MAE"),nll=t("高斯负对数似然","Gaussian NLL");
-  const types={tara:t("标准化 MSE","Standardized MSE"),ignnk_author:t("子图速度 MSE","Subgraph speed MSE"),
-    kits_author:kits,kits_full:kits,cnp_lee:nll,canp_lee:nll};
+  const mse=t("标准化 MSE","Standardized MSE");
+  const types={tara:mse,trl:mse,learned_krr_full:mse,
+    ignnk_author:t("子图速度 MSE","Subgraph speed MSE"),kits_author:kits,kits_full:kits,cnp_lee:nll,canp_lee:nll,common:mse,
+    ...Object.fromEntries(Object.keys(localData?.names||{}).map(k=>[k,mse]))};
   const ids=Object.keys(types).filter(k=>curves[k]),rows=[];
+  const ranges=new Map();
+  // Each panel is a different objective. Preserve its dynamics, even for very small losses.
+  for(const id of ids){
+    const all=curves[id];
+    const min=Math.min(...all),log=min>0&&Math.max(...all)/min>=10;
+    const scale=v=>log?Math.log10(v):v;
+    ranges.set(id,{log,scale,extent:extent(all.map(scale))})
+  }
   const charts=ids.map((id,index)=>{
     const values=curves[id],n=values.length,title=method(id),units=types[id];
     const trend=rollingLoss(values,width),offset=(width-1)/2;
-    const min=Math.min(...values),max=Math.max(...values),log=min>0&&max/min>=10;
-    const scale=v=>log?Math.log10(v):v;
-    const [low,high]=extent(values.map(scale));
+    const {log,scale,extent:[low,high]}=ranges.get(id);
     const x=i=>64+464*i/(n-1),y=v=>190-166*(scale(v)-low)/(high-low);
     const tick=v=>log?Number(v.toPrecision(2)).toString():fmt(v,high-low>10?1:high-low>1?2:3);
     const grid=Array.from({length:5},(_,i)=>{
@@ -1292,16 +1532,17 @@ function trainingChart(){
 }
 function plots(){
   const s=state;
+  if(s.panel==="history")return historyFigure({t,network,btn,download,svg,txt,line,series});
   if(s.panel==="training")return trainingChart();
   if(s.panel==="errors")return errorGrid();
-  const r=cell(s.site,{summary:"cell"}),p=app.sites[s.site],keys=ranked(cell(s.site,{summary:"macro"}));
-  const selected=keys.find(k=>localMethod(k)===s.method);
-  const id=accepted(keys,s.plotMethod,selected||keys[0]);
-  const list=keys.map(k=>[k,method(k)]);
-  const compare=accepted(keys.filter(k=>k!==id),s.compare,keys.find(k=>k!==id));
+  const r=cell(s.site,{summary:"cell"}),p=app.sites[s.site],keys=plotKeys(s);
+  const id=accepted(keys,s.plotMethod,"local");
+  const alternate=keys.find(k=>k==="learned_krr_full"&&k!==id)||keys.find(k=>k!==id);
+  const compare=accepted(keys.filter(k=>k!==id),s.compare,alternate);
   s.plotMethod=id;s.compare=compare;sync();
   const by=Object.keys(styles());
-  const seriesFor=(key,k,style)=>app.budgets.map(pct=>value(cell(s.site,{summary:"cell",style,pct}),key,k));
+  const shown=Object.fromEntries(by.map(style=>[style,app.budgets.map(pct=>chartValues(cell(s.site,{summary:"cell",style,pct})))]));
+  const seriesFor=(key,k,style)=>shown[style].map(row=>row[key]?.[k]);
   const variables=p.fields==="v"?["main"]:["main",...p.fields];
   function plot(k){
     const lines=by.map(l=>[seriesFor(id,k,l),seriesFor(compare,k,l)]);
@@ -1311,30 +1552,40 @@ function plots(){
     let content=html+app.budgets.map((v,j)=>txt(x(j),205,v+"%")).join("");
     for(let j=0;j<by.length;j++){
       lines[j].forEach((v,m)=>{
-        const c=colorsPlot[j];
+        const c=layoutColors[j];
         content+=`<g stroke-dasharray="${m?"5 4":"none"}">${series(v,x,y,c)}</g>`;
-        content+=v.map((n,z)=>valid(n)?`<circle cx="${x(z)}" cy="${y(n)}" r="4" fill="${m?"white":c}" data-setting="${by[j]}/${app.budgets[z]}" data-metric="${k}" stroke="${c}" stroke-width="2" tabindex="0" role="link"><title>${method(m?compare:id)} · ${styles()[by[j]]} · ${app.budgets[z]}% · ${fmt(n,precision(r,k))}</title></circle>`:"").join("");
+        content+=v.map((n,z)=>valid(n)?`<circle cx="${x(z)}" cy="${y(n)}" r="4" fill="${m?"white":c}" data-setting="${by[j]}/${app.budgets[z]}" data-metric="${k}" data-arm="${m?compare:id}" stroke="${c}" stroke-width="2" tabindex="0" role="link" aria-label="${esc(method(m?compare:id))} · ${styles()[by[j]]} · ${app.budgets[z]}% · ${fmt(n,precision(r,k))}"></circle>`:"").join("");
       })
     }
-    return `<article class="chart"><h3>${title}</h3>${svg(550,220,content,title)}</article>`
+    return `<article class="chart"><h3>${title}</h3>${svg(550,220,content,title)}<div class="chart-readout" aria-hidden="true" hidden></div></article>`
   }
-  const side=`<article class="chart"><h3>${t("各条件下的最佳方法","Best method per setting")}</h3>${table([t("覆盖率","Coverage"),...Object.values(styles())],
-    app.budgets.map(pct=>`<tr><th>${pct}%</th>${by.map(style=>{
-      const one=cell(s.site,{summary:"cell",style,pct}),key=ranked(one)[0];
-      return `<td><button data-setting="${style}/${pct}">${method(key)}<small>${fmt(one.scores[key],precision(one))}</small></button></td>`
-    }).join("")}</tr>`))}
-</article>`;
   $("pane").innerHTML=`<div class="subheading plots">
-    ${select("plotMethod",t("实线","Solid"),list,id)}${select("compare",t("虚线","Dashed"),list.filter(([k])=>k!==id),compare)}
-    <div class="plotkey">${by.map((key,i)=>`<span style="--key:${colorsPlot[i]}">${styles()[key]}</span>`).join("")}</div>
+    <h2>${t("观测比例与重建误差","Coverage and reconstruction error")}</h2>
+    <div class="plotkey">${by.map((key,i)=>`<span style="--key:${layoutColors[i]}">${styles()[key]}</span>`).join("")}</div>
     ${btn("svg",t("下载图表","Save chart"),download+" SVG")}</div>
-    <div class="charts">${variables.map(plot).join("")}${variables.length===1?side:""}</div>
-    ${aboutScores()}`;
+    <div class="charts coverage">${variables.map(plot).join("")}</div>`;
+  // Near-coincident series are hard to pick individually. Read the whole column at once.
+  function inspect(event){
+    const dot=event.target.closest("circle[data-setting]");
+    if(!dot)return;
+    const box=dot.closest("article").querySelector(".chart-readout");
+    if(event.type==="pointerout"||event.type==="focusout"){box.hidden=true;return}
+    const [layout,pct]=dot.dataset.setting.split("/"),j=app.budgets.indexOf(+pct);
+    const k=dot.dataset.metric,format=n=>fmt(n,precision(r,k));
+    box.style.left=+pct>30?"11%":"auto";box.style.right=+pct>30?"auto":"2%";
+    box.innerHTML=`<div><b>${pct}%</b><b>${t("实线","Solid")}</b><b>${t("虚线","Dashed")}</b>${by.map((style,i)=>{
+      const row=shown[style][j];
+      return `<span style="color:${layoutColors[i]};font-weight:${style===layout?700:500}">${styles()[style]}</span><span>${format(row[id]?.[k])}</span><span>${format(row[compare]?.[k])}</span>`
+    }).join("")}</div>`;
+    box.hidden=false
+  }
+  const board=$("pane").querySelector(".coverage");
+  board.onpointerover=board.onpointerout=board.onfocusin=board.onfocusout=inspect;
   $("svg").onclick=()=>{
     const charts=Array.from(document.querySelectorAll(".chart svg.plot"));
     const height=90+charts.length*260;
     const rows=charts.map((v,i)=>`<g transform="translate(10 ${90+i*260})">${txt(25,0,v.getAttribute("aria-label"),"start")}${v.innerHTML}</g>`).join("");
-    const file=svg(570,height,`<rect width="570" height="${height}" fill="white"/><style>text{font:12px sans-serif;fill:#172137}</style>${txt(25,20,network(s.site)+"   /   "+scope()[s.scope],"start")}${txt(25,40,method(id)+" ("+t("实线","solid")+") · "+method(compare)+" ("+t("虚线","dashed")+")","start")}${by.map((k,j)=>line(25+165*j,58,50+165*j,58,colorsPlot[j])+txt(56+165*j,62,styles()[k],"start")).join("")}${rows}`,network(s.site));
+    const file=svg(570,height,`<rect width="570" height="${height}" fill="white"/><style>text{font:12px sans-serif;fill:#172137}</style>${txt(25,20,network(s.site)+"   /   "+scope()[s.scope],"start")}${txt(25,40,method(id)+" ("+t("实线","solid")+") · "+method(compare)+" ("+t("虚线","dashed")+")","start")}${by.map((k,j)=>line(25+165*j,58,50+165*j,58,layoutColors[j])+txt(56+165*j,62,styles()[k],"start")).join("")}${rows}`,network(s.site));
     save(new Blob([file],{type:"image/svg+xml"}),s.site+"_"+id+"_"+compare+"_"+s.scope+".svg")
   }
 }
@@ -1390,21 +1641,12 @@ function datasetSource(id){
 }
 
 function about(){
-  const steps=[
-    t("建立统一评测基准","Build a common benchmark"),
-    t("提出重建方法 TARA","Develop TARA for reconstruction"),
-    t("复现并对比先进方法","Compare with leading methods"),
-    t("预测短时交通变化","Forecast near-term changes"),
-    t("迁移到缺少调查数据的城市","Transfer to cities with limited survey data"),
-    t("优化观测布点","Optimize sensor placement")
-  ];
-  const milestones=[[0,2,t("已完成","Completed")],[2,3,t("进行中","In progress")],[3,6,t("后续研究","Planned")]];
   const cap=t("稀疏观测","Sparse observations"),result=t("补全状态","Reconstructed state");
   $("pane").innerHTML=`<div class="about">
     <section class="feature">
       <div class="statement">
         <h1>${t("从稀疏观测<br>重建交通状态","Reconstructing traffic <br>from sparse observations")}</h1>
-        <p>${t("只在少数位置观测交通，我们能多准确地估计路网其他位置的速度、密度和流量？","With observations at just a few locations, how accurately can we estimate speed, density and flow across the rest of the network?")}</p>
+        <p>${t("只在少数位置观测交通，我们能多准确地估计路网其他位置的速度、密度和流量？","How much can a few sensors tell us about speed, density and flow across a road network?")}</p>
         <div class="actions"><button class="primary" data-example="athens">${icon("M6 4 19 12 6 20Z")}${t("查看回放","View replay")}</button></div>
       </div>
       <figure class="example">
@@ -1418,14 +1660,11 @@ function about(){
     <section class="story question">
       <h2>${t("研究背景","Motivation")}</h2>
       <div>
-        <p>${t("实时路况是交通管理和出行决策的重要依据。然而，常态化的交通观测往往覆盖有限，而大范围、高精度的观测又难以长期维持。","Real-time traffic information guides traffic management and travel decisions. Routine monitoring often covers only part of the network, while collecting precise measurements over a wide area can be difficult to sustain.")}</p>
-        <p>${t("不同道路的交通状态在时间和空间上往往存在关联。我们从覆盖较广的历史观测中学习这些关联，利用少数站点的实时读数重建未观测区域的交通状态。","Traffic conditions on different roads are often related across space and time. We learn these relationships from historical observations with broad coverage and use live readings from a few stations to reconstruct traffic conditions in unmonitored areas.")}</p>
-        <p>${t("我们还想知道，这些规律能否帮助预测接下来的路况？换一座城市，它们是否依然适用？如果只能设置少数观测站，布在哪里最有价值？","Can these patterns help us predict how traffic will change in the near term? Do they hold in other cities? If we can install only a few sensors, where would they be most informative?")}</p>
+        <p>${t("实时路况是交通管理和出行决策的重要依据。然而，常态化的交通观测往往覆盖有限，而大范围、高精度的观测又难以长期维持。","Drivers and traffic managers rely on current road conditions. Routine monitoring covers only part of a network, and detailed surveys often cover short periods.")}</p>
+        <p>${t("不同道路的交通状态在时间和空间上往往存在关联。我们从覆盖较广的历史观测中学习这些关联，利用少数站点的实时读数重建未观测区域的交通状态。","Traffic on one road can reveal what is happening on another. We learn how these patterns unfold across the network from past observations, then use live speeds at a few stations to estimate conditions elsewhere.")}</p>
+        <p>${t("在八个路网上，我们用相同的布点比较不同方法，再改变站点的数量和位置，检验重建精度如何变化。",
+          "Across eight networks, we compare methods using the same stations, then vary how many stations report and where they are.")}</p>
       </div>
-    </section>
-    <section class="journey">
-      <h2>${t("研究路线","Research roadmap")}</h2>
-      <div class="roadmap">${milestones.map(([start,end,stage])=>`<div class="phase" style="--count:${end-start}"><h3>${stage}</h3><ol start="${start+1}">${steps.slice(start,end).map(label=>`<li>${label}</li>`).join("")}</ol></div>`).join("")}</div>
     </section>
   <div id="protocol">${aboutScores()}</div>
   <h2>${t("数据来源","Data sources")}</h2>
@@ -1486,9 +1725,10 @@ function bind(){
     if(v.view){go({view:v.view});return}
     if(v.t){halt();frame(v.t);return}
     if(v.order){go({order:v.order});return}
+    if(v.trend){go({panel:"coverage",plotMethod:v.trend,compare:v.trend==="local"?"learned_krr_full":"local"});return}
     if(v.site){go({site:v.site,view:"table"});return}
     if(v.watch){go({view:"map",method:localMethod(v.watch),field:state.order==="main"?state.field:state.order});return}
-    if(v.setting){const [style,pct]=v.setting.split("/");go({style,pct,view:"table",order:v.metric||"main",summary:"cell"});return}
+    if(v.setting){const [style,pct]=v.setting.split("/");go({style,pct,view:"table",order:v.metric||"main",summary:"cell",method:localMethod(v.arm||state.method)});return}
     switch(el.id){
       case "language": await render({...state,lang:english?"zh":"en"},true);break;
       case "play":play();break;
@@ -1503,7 +1743,7 @@ function bind(){
   window.addEventListener("popstate",()=>render(read()));
   window.addEventListener("resize",()=>{layers.clear();paint()});
   document.addEventListener("keydown",e=>{
-    if(e.key==="Enter"&&e.target.hasAttribute("data-setting"))e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));
+    if(e.key==="Enter"&&e.target.matches("circle[data-setting]"))e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));
     if(e.code==="Space"&&e.target===document.body&&state?.view==="map"){e.preventDefault();play()}
   });
 }
@@ -1512,7 +1752,9 @@ async function init(){
   UI={paint,drawTime,sync,static:portable,get mapNote(){return t("精细底图暂不可用。","Showing the base map only.")}};
   if(location.protocol==="file:"){fail(new Error(t("请通过本机服务打开。","Open through a local HTTP server.")));return}
   try{
-    app=await get(portable?"data/benchmark.json":"data/app.json.gz");
+    const version=document.body.dataset.version;
+    const summary="data/benchmark.json"+(version?"?v="+version:"");
+    app=withLocalReplays(await get(portable?summary:"data/app.json.gz"));
     bind();await render(read())
   }catch(e){fail(e)}
 }

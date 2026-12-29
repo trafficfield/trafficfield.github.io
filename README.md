@@ -1,16 +1,16 @@
 [![Traffic Field](banner.svg)](https://trafficfield.github.io/)
 
-Traffic Field is a research project on how speed, density and flow vary across road networks over time.
+How much can a few sensors tell us about speed, density and flow across a road network? Traffic Field starts with a benchmark for reconstructing current traffic conditions from sparse observations.
 
-### Reconstruction from sparse observations
+[Open Traffic Field](https://trafficfield.github.io/) · [Compare eight networks](https://trafficfield.github.io/?view=networks) · [Explore the figures](https://trafficfield.github.io/?view=plots&site=04)
 
-How much can a few speed sensors tell us about traffic elsewhere in the network? The first benchmark compares reconstruction methods across eight networks, five levels of sensor coverage and three layouts. Each method sees the same sensors for a given comparison.
+### Using the benchmark
 
-[View benchmark](https://trafficfield.github.io/) · [Replay Athens](https://trafficfield.github.io/?view=map&site=20181101&pct=5) · [Compare networks](https://trafficfield.github.io/?view=networks)
+- Replay [Athens](https://trafficfield.github.io/?view=map&site=20181101&pct=5) or [Hong Kong](https://trafficfield.github.io/?view=map&site=hk&pct=20) to see where estimates differ from measurements. Each excerpt shows one sensor layout and one run.
+- Compare methods on the same observations. Scores pool the full reporting periods across repeated layouts and training runs. These periods were examined during development.
+- Vary coverage from 5% to 60% across random, dispersed and clustered layouts. Choose *Fixed targets* to follow the same unobserved locations as coverage increases.
 
-Replays show short excerpts from Athens and Hong Kong. Scores cover the full evaluation periods, which have been examined during development.
-
-This repository contains the website and its display data only.
+This repository contains the English website and the data needed to display its results. The research code and model weights remain private.
 
 ### Data credits
 
