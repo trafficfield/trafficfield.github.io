@@ -10,7 +10,7 @@ Traffic Field is a public, interactive benchmark for reconstructing traffic from
 - Vary coverage from 5% to 60%. Choose *Fixed targets* to follow the same unobserved locations as coverage increases.
 - Explore [station placement](https://trafficfield.github.io/?view=plots&panel=design). At 20% coverage, compare five layouts on the locations all five leave unobserved.
 - Compare methods on the same observations. Scores pool full reporting periods across repeated layouts and training runs. These periods were examined during development. Additional comparisons are shown separately from the ranking.
-- Explore [survey duration and live coverage](https://trafficfield.github.io/?view=plots&panel=history) on five networks. This figure uses a separate development period.
+- On five networks, compare [survey length and live coverage](https://trafficfield.github.io/?view=plots&panel=history). Switch to [training region](https://trafficfield.github.io/?view=plots&panel=history&lens=transfer) to keep local observations fixed and compare models trained locally or elsewhere. Both views use a separate development period.
 
 The website includes the protocol, results and 32-frame excerpts for all eight networks. Each replay shows a single layout and run. On the US freeway networks, location numbers are display indices and reference values are rounded to two decimals. We are still deciding which research tools and implementations to release.
 
