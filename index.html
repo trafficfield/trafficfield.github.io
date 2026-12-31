@@ -185,6 +185,8 @@ label[for=direction] span{position:absolute;width:1px;height:1px;clip-path:inset
 .probe-time{display:flex;align-items:center;gap:12px;margin-top:16px;padding:8px 0;border-block:1px solid var(--line)}
 .probe-time button{min-width:36px;height:36px}
 .probe-time input{min-width:0;flex:1;accent-color:var(--accent)}
+#probeClock{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:430px){.probe-time>span:first-of-type{display:none}.probe-time{gap:7px}}
 #probeScale{padding:10px 0 0}
 .probe-readout p{margin-block:12px;line-height:1.65}
 .probe-readout table{min-width:0;width:100%;font-size:14px}
@@ -364,11 +366,12 @@ tbody td.best{font-weight:700;color:var(--accent)}
 #sample canvas{aspect-ratio:1550/2170;width:100%;pointer-events:none;background:var(--pale);display:block;border-radius:4px}
 #sample.ready canvas{background:var(--bg)}
 #sample svg{width:26px;height:26px;stroke:var(--sub);stroke-width:1.4}
-.example figcaption{display:flex;justify-content:center;align-items:center;gap:clamp(3px,1.2vw,17px);padding-top:10px;min-height:46px}
-.example figcaption button{position:relative;font-size:13px;color:var(--sub);min-height:34px;padding:4px;font-weight:500;white-space:nowrap}
-.example button[aria-pressed=true]{color:var(--ink);font-weight:650}
-.example button[aria-pressed=true]:after{content:"";position:absolute;height:2px;bottom:0;left:4px;right:4px;background:var(--accent)}
-#motion{width:34px;color:var(--ink)}
+.example figcaption{display:flex;justify-content:center;align-items:center;padding-top:6px;min-height:40px}
+.example figcaption button{width:28px;min-height:34px;padding:0;display:grid;place-items:center;color:var(--sub)}
+.example [data-sample]::after{content:"";display:block;width:6px;height:6px;border-radius:4px;background:currentColor;opacity:.74}
+.example [data-sample][aria-pressed=true]::after{width:16px;opacity:1;background:var(--ink)}
+#motion{width:34px;margin-left:5px}
+#motion svg{width:15px;height:15px}
 #motion svg{stroke-width:2.3}
 .question{border-top:1px solid var(--line)}
 .explore{padding-top:6px;align-items:baseline}
@@ -497,9 +500,7 @@ tbody td.best{font-weight:700;color:var(--accent)}
   .feature p,.method-note{font-size:13.5px}
   .feature .actions{gap:15px}
   #sample svg{width:19px;height:19px}
-  .example figcaption{gap:1px;justify-content:space-evenly}
-  .example figcaption button{font-size:clamp(11px,3.15vw,13px);padding-inline:3px}
-  #motion{width:28px}
+  .example figcaption button{width:30px;min-height:36px}
   #tabs{gap:13px}
   .heat{min-width:790px;font-size:12px}
   .heat th:first-child{min-width:0}
@@ -557,6 +558,7 @@ tbody td.best{font-weight:700;color:var(--accent)}
 }
 @media(prefers-reduced-motion:no-preference){
   button,a,select{transition:background-color .13s,color .13s,border-color .13s}
+  .example [data-sample]::after{transition:width .16s ease-out}
   #play:active,.primary:active,#theme:active{transform:scale(.975)}
 }</style>
 </head>
@@ -648,11 +650,7 @@ function estimate(t,i,j=fidx(state.field),source=data){
 /* Geographic layers use the archived metric coordinates. Pixel offsets separate directions only on screen. */
 function geometry(d){
   const [l,r,b,t]=d.box;
-  // A mileage diagram has a true longitudinal scale but no geographic basemap.
-  // Expand its cross-section consistently in the paths, raster and hit targets.
-  const lanes=d.axis==="stationing"?d.laneMarkings:null;
-  const cross=lanes ? .32*(r-l)/(lanes.at(-1)-lanes[0]) : 1;
-  const norm=([x,y])=>[lanes?.length ? .5+((x-l)/(r-l)-.5)*cross : (x-l)/(r-l),(t-y)/(t-b)];
+  const norm=([x,y])=>[(x-l)/(r-l),(t-y)/(t-b)];
   const points=a=>a.map(line=>line.map(norm));
   const lines=points(d.lines),base=points(d.base),actual=d.actual?points(d.actual):lines;
   const center=a=>a.length===2?[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2]:a[Math.floor(a.length/2)];
@@ -662,7 +660,7 @@ function geometry(d){
     const a=groups.get(d.group[i]);
     return lines[i].length===1&&a.every(j=>Math.hypot(...lines[j][0].map((v,k)=>v-lines[i][0][k]))<.0001)?a.indexOf(i)-(a.length-1)/2:0
   });
-  return {norm,points,lines,base,actual,center,groups,offset,box:[r-l,t-b],cross}
+  return {norm,points,lines,base,actual,center,groups,offset,box:[r-l,t-b]}
 }
 function view(x,y,w,h){return [w*(.5+(x-state.x)*state.z),h*(.5+(y-state.y)*state.z)]}
 function roadXY(i,w,h){
@@ -723,48 +721,28 @@ function baseLayer(w,h,dpr,palette){
   g.scale(dpr,dpr);g.fillStyle=palette.paper;g.fillRect(0,0,w,h);g.lineCap="round";g.lineJoin="round";
   const {base,fine}=data.geom;
   const layer=state.z>2&&fine?fine:base;
-  if(data.d.axis==="stationing"){
-    const at=point=>view(...point,w,h),left=at(base[0][0])[0];
-    g.font="11px Segoe UI, sans-serif";g.fillStyle=palette.dark?"#b7b7b9":"#596679";
-    g.textAlign="right";g.textBaseline="middle";
-    for(const [i,line] of base.entries()){
-      g.setLineDash(i&&i<base.length-1?[5,6]:[]);
-      ink(g,line.map(at),palette.road,1.25)
+  g.beginPath();
+  for(const line of layer){
+    let first=true;
+    for(const [x,y] of line){
+      const a=view(x,y,w,h);if(first)g.moveTo(...a);else g.lineTo(...a);first=false
     }
-    g.setLineDash([]);
-    for(let j=0;j<=data.d.n;j++){
-      const metre=j===0?data.d.lines[0][0][1]:data.d.lines[j-1].at(-1)[1];
-      const y=at(data.geom.norm([0,metre]))[1];
-      ink(g,[[left-4,y],[left,y]],palette.road,1);
-      if(!(j%2)||state.z>1.5)g.fillText(metre+" m",left-7,y)
-    }
-  }else{
-    g.beginPath();
-    for(const line of layer){
-      let first=true;
-      for(const [x,y] of line){
-        const a=view(x,y,w,h);if(first)g.moveTo(...a);else g.lineTo(...a);first=false
-      }
-    }
-    g.lineWidth=state.z>2?.8:.67;g.strokeStyle=palette.road;g.stroke()
   }
+  g.lineWidth=state.z>2?.8:.67;g.strokeStyle=palette.road;g.stroke()
   if(layers.size>=4)layers.clear();
   layers.set(key,el);return el
 }
-function trackLayer(d,r,palette,cross){
+function trackLayer(d,r,palette){
   if(!rasters.has(r)||rasters.get(r).palette!==palette){
     const [a,b]=d.track,el=document.createElement("canvas");
     el.width=a;el.height=b;
     const p=el.getContext("2d"),z=atob(r.pixels);
+    // At road scale a sparse trajectory should survive reduction to a small panel.
+    const size=d.n<=20?2:1,inset=(size-1)/2;
     for(let k=0;k<z.length;k+=3){
       const code=z.charCodeAt(k)+(z.charCodeAt(k+1)<<8)+(z.charCodeAt(k+2)<<16),j=code&262143;
       p.fillStyle=palette.ramp((code>>18)*(d.trackScale||1),d.vlim[0]);
-      if(cross===1)p.fillRect(j%a,Math.floor(j/a),1,1);
-      else{
-        // Widen the lanes, not the recorded point symbols.
-        const x=a/2+(j%a+.5-a/2)*cross,y=Math.floor(j/a)+.5;
-        p.beginPath();p.arc(x,y,2.15,0,2*Math.PI);p.fill()
-      }
+      p.fillRect(j%a-inset,Math.floor(j/a)-inset,size,size)
     }
     if(rasters.size>=6)rasters.delete(rasters.keys().next().value);
     rasters.set(r,{el,palette})
@@ -773,9 +751,8 @@ function trackLayer(d,r,palette,cross){
 }
 function drawTracks(g,w,h,t,palette){
   const r=data.track.rows[t-data.track.first];
-  const {cross}=data.geom;
   const [x,y]=view(0,0,w,h);g.imageSmoothingEnabled=state.z<2;
-  g.drawImage(trackLayer(data.d,r,palette,cross),x,y,w*state.z,h*state.z)
+  g.drawImage(trackLayer(data.d,r,palette),x,y,w*state.z,h*state.z)
 }
 function pointColor(panel,i,frame=state.frame){
   const {d,use,inv}=data,k=fidx(state.field);
@@ -791,27 +768,10 @@ function pointColor(panel,i,frame=state.frame){
 function estimateWidth(p,i,w){
   return p===3&&!valid(truth(state.frame,i))?w*.52:w
 }
-function stationBands(g,w,h,p,palette){
-  const {d,geom}=data;
-  const band=(geom.base.at(-1)[0][0]-geom.base[0][0][0])*w*state.z;
-  g.font="12px Segoe UI, sans-serif";g.textBaseline="middle";
-  for(let i=0;i<d.n;i++){
-    const line=roadXY(i,w,h),[x,y]=geom.center(line),v=pointColor(p,i);
-    const width=estimateWidth(p,i,band);
-    const top=line.at(-1)[1],height=line[0][1]-top;
-    g.fillStyle=!v?palette.excluded:valid(v[0])?palette.ramp(...v):palette.missing;
-    g.fillRect(x-width/2,top+1,width,height-2);
-    if(v&&state.z<=1.4){
-      g.fillStyle=palette.mark;
-      g.fillText(fmt(v[0],Math.abs(v[0])>=100?0:1),x+band/2+7,y)
-    }
-  }
-}
 function drawPanel(g,w,h,p,dpr,palette=mapTheme){
   const {d,idx,geom}=data,t=state.frame;
   g.drawImage(baseLayer(w,h,dpr,palette),0,0,w,h);g.lineCap="round";g.lineJoin="round";
   if(!p&&d.track)drawTracks(g,w,h,t,palette);
-  else if(d.axis==="stationing")stationBands(g,w,h,p,palette);
   else{
     const width=(d.track?(d.n<=20?8:3.4):d.actual?2.35:3)*clip(w/230,.83,1.25)*Math.min(2.2,Math.pow(state.z,.38));
     const order=[[],[],[]];
@@ -875,8 +835,7 @@ function pick(x,y,w,h){
       if(dist<best){best=dist;id=i}
     }
   }
-  const tolerance=data.d.axis==="stationing" ? .16*w*state.z : 16;
-  if(best<tolerance**2)selectDirection(id)
+  if(best<16**2)selectDirection(id)
 }
 function selectDirection(i){
   if(i<0||loading||state.view!=="map")return;
@@ -1511,9 +1470,10 @@ function heads(d){
     t("参考"+field(state.field),"Reference "+field(state.field).toLowerCase()),t("观测速度","Observed speed"),t("重建结果","Reconstruction"),t("绝对误差","Absolute error")]
 }
 const attribution=d=>{
-  const credit=esc(d.credit).replace("OpenStreetMap contributors",'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>');
   const url=app.sites[d.site]?.source;
-  return `<p class="source">${url?`<a href="${esc(url)}" target="_blank" rel="noopener">${credit}</a>`:credit}</p>`
+  const credit=esc(d.credit).replace("OpenStreetMap contributors",'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>');
+  const linked=url?credit.replace(/^[^·<]+?(?=\s*·)/,name=>`<a href="${esc(url)}" target="_blank" rel="noopener">${name}</a>`):credit;
+  return `<p class="source">${linked}</p>`
 };
 // Plain-language explanations describe the fitted versions available for replay.
 function explainMethod(s){
@@ -1670,9 +1630,15 @@ const line=(a,b,x,y,c="var(--grid,#e3e6eb)")=>`<line x1="${a}" y1="${b}" x2="${x
 const txt=(x,y,v,align="middle")=>`<text x="${x}" y="${y}" text-anchor="${align}">${esc(v)}</text>`;
 const svg=(w,h,html,title)=>`<svg class="plot" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(title)}" viewBox="0 0 ${w} ${h}"><title>${esc(title)}</title>${html}</svg>`;
 function series(a,x,y,color,width=2.1){
-  let start=true,d="";
-  a.forEach((v,i)=>{if(!valid(v)){start=true;return} d+=(start?"M":"L")+x(i).toFixed(2)+","+y(v).toFixed(2);start=false});
-  return `<path d="${d}" stroke="${color}" fill="none" stroke-linejoin="round" stroke-width="${width}"/>`
+  let start=true,d="",dots="";
+  a.forEach((v,i)=>{
+    if(!valid(v)){start=true;return}
+    const px=x(i).toFixed(2),py=y(v).toFixed(2);
+    // A move with no following line would hide an isolated measurement.
+    if(start&&!valid(a[i+1]))dots+=`<circle cx="${px}" cy="${py}" r="${width}" fill="${color}"/>`;
+    d+=(start?"M":"L")+px+","+py;start=false
+  });
+  return `<path d="${d}" stroke="${color}" fill="none" stroke-linejoin="round" stroke-width="${width}"/>${dots}`
 }
 function extent(a){
   const b=a.filter(valid);
@@ -2132,8 +2098,8 @@ function plots(ticket){
 }
 function sourceNote(id){
   if(app.sites[id].axis==="stationing")return t(
-    "里程沿行驶方向递增，横向放大以区分车道。每 30 米汇总三条主线车道，时间从首帧起算。",
-    "Distance increases in the direction of travel. Lanes are widened for clarity. Each 30 m section combines three mainline lanes. Time starts at the first frame.");
+    "A4 西行三车道，每段 30 米。西向朝上，位置为近似配准，时间从录像首帧起算。",
+    "Three westbound A4 lanes per 30 m section. West is up. Map alignment is approximate. Time is relative to the first frame.");
   if(app.sites[id].pilot)return t(
     "每站读数是 45 米内六条主线车道的平均速度。轨迹图每秒取 5 帧，包含 7 号匝道。匝道不参与重建。底图取自 2018 年，仅作定位。",
     "Each station measures speed across 45 m of six mainline lanes. Tracks are sampled at 5 Hz and include the on-ramp for context only. The 2018 basemap is for orientation.");
@@ -2152,20 +2118,21 @@ function sourceNote(id){
 // Illustrations read the same measured intervals as Replay. Pause out of sight,
 // keep the last frame when paused, and never invent readings between intervals.
 let autoPreview, demo={view:"map",site:sites[0],pct:5};
+const scenes=()=>[sites[0],...roads.map(r=>r.id),"chicago","bay"];
 function animateExample(el,button,advance){
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
   let active=false,disposed=false,timer;
   function sync(){
     clearInterval(timer);
     if(disposed)return;
-    const play=autoPreview??!motion.matches;
+    const play=autoPreview??(!motion.matches&&!navigator.connection?.saveData);
     button.innerHTML=icon(play?"M8 5v14M16 5v14":"M6 4 19 12 6 20Z");
     button.setAttribute("aria-label",play?t("暂停示意图","Pause preview"):t("播放示意图","Play preview"));
     if(play&&active&&!document.hidden)timer=setInterval(advance,460)
   }
   const observer=new IntersectionObserver(([entry])=>{active=entry.isIntersecting;sync()});
   observer.observe(el);
-  button.onclick=()=>{autoPreview=!(autoPreview??!motion.matches);sync()};
+  button.onclick=()=>{autoPreview=!(autoPreview??(!motion.matches&&!navigator.connection?.saveData));sync()};
   motion.addEventListener("change",sync);
   document.addEventListener("visibilitychange",sync);
   sync();
@@ -2203,7 +2170,7 @@ function drawExample(source,canvases){
       // Faint, neutral paths are context only. Never add them to the live mask.
       if(!j&&tracks){
         g.save();g.globalAlpha=palette.dark ? .29 : .22;g.filter="grayscale(1)";
-        g.drawImage(trackLayer(d,tracks.rows[tick-tracks.first],palette,geom.cross),dx,dy,a*scale,b*scale);
+        g.drawImage(trackLayer(d,tracks.rows[tick-tracks.first],palette),dx,dy,a*scale,b*scale);
         g.restore()
       }
       for(let i=0;i<d.n;i++){
@@ -2211,28 +2178,30 @@ function drawExample(source,canvases){
         const v=observations?observations[j].v[tick][i]:
           inv[i]<0?truth(tick,i,0,source):estimate(tick,i,0,source);
         if(!valid(v))continue;
-        if(d.axis==="stationing"){
-          const [[x,y],[,y2]]=paths[i];
-          g.fillStyle=palette.ramp(v,d.vlim[0]);
-          g.fillRect(x-.16*a*scale,y2+1,.32*a*scale,y-y2-2)
-        }else ink(g,paths[i],palette.ramp(v,d.vlim[0]),width)
+        ink(g,paths[i],palette.ramp(v,d.vlim[0]),width)
       }
     })
   }
 }
-async function preview(ticket){
-  const sample=$("sample"),control=$("motion"),s=parse(demo);
-  sample.classList.remove("ready");sample.setAttribute("aria-busy","true");
-  control.disabled=sample.disabled=true;
+async function preview(ticket,next=demo,automatic=false){
+  const sample=$("sample"),control=$("motion"),s=parse(next);
+  const initial=!sample.classList.contains("ready");
+  sample.setAttribute("aria-busy","true");
+  if(initial)control.disabled=sample.disabled=true;
   let source;
   try{source=await loadFrame(s)}catch{
     if(ticket===revision){
       sample.removeAttribute("aria-busy");
-      message(t("示意图加载失败，可换一个路网重试。","Preview unavailable. Try another network."))
+      if(!automatic)message(t("示意图加载失败，可换一个路网重试。","Preview unavailable. Try another network."))
     }
     return
   }
   if(ticket!==revision)return;
+  sample.removeAttribute("aria-busy");
+  if(automatic&&(autoPreview===false||document.hidden||sample.matches(":focus-visible")))return;
+  stopPreview();
+  demo=next;
+  for(const item of document.querySelectorAll("[data-sample]"))item.setAttribute("aria-pressed",item.dataset.sample===demo.site);
   const {d,base}=source,seg=xspan(d,d.start);
   const begin=Math.max(seg.first,Math.min(d.start-16,seg.last-31)),end=Math.min(seg.last,begin+31);
   demo.frame=Number.isInteger(demo.frame)&&demo.frame>=begin&&demo.frame<=end?demo.frame:d.start;
@@ -2240,9 +2209,19 @@ async function preview(ticket){
   let tracks;
   redrawPreview=()=>draw(demo.frame,tracks);
   redrawPreview();
-  sample.removeAttribute("aria-busy");sample.classList.add("ready");
+  sample.classList.add("ready");
   control.disabled=sample.disabled=false;
-  animateExample(sample,control,()=>{demo.frame=demo.frame>=end?begin:demo.frame+1;redrawPreview()});
+  if(!initial&&!matchMedia("(prefers-reduced-motion: reduce)").matches)
+    sample.animate([{opacity:.48},{opacity:1}],{duration:220,easing:"ease-out"});
+  let elapsed=0;
+  animateExample(sample,control,()=>{
+    demo.frame=demo.frame>=end?begin:demo.frame+1;
+    redrawPreview();
+    if(++elapsed<16||sample.hasAttribute("aria-busy")||sample.matches(":focus-visible")||navigator.connection?.saveData)return;
+    elapsed=0;
+    const ids=scenes();
+    showScene(ids[(ids.indexOf(demo.site)+1)%ids.length],true)
+  });
   if(d.track&&!navigator.connection?.saveData){
     try{
       const r=await get(base+(portable?"tracks.json":"track_"+seg.clip+".json.gz"));
@@ -2251,6 +2230,10 @@ async function preview(ticket){
       }
     }catch{} // Optional context. Both maps still show the measured and estimated states.
   }
+}
+function showScene(id,automatic=false){
+  const next={view:"map",site:id,pct:app.sites[id].budgets?.[0]??5};
+  return preview(++revision,next,automatic)
 }
 function datasetSource(id){
   const dcrnn="https://github.com/liyaguang/DCRNN";
@@ -2283,8 +2266,8 @@ function about(){
           <span><canvas aria-label="${result}"></canvas></span>
         </button>
         <figcaption>
-          ${[...roads.map(r=>r.id),sites[0],"chicago","bay"].map(id=>
-            `<button data-sample="${id}" aria-pressed="${demo.site===id}">${esc(id==="bay"?t("湾区","Bay Area"):network(id).replace("NGSIM ",""))}</button>`).join("")}
+          ${scenes().map(id=>
+            `<button data-sample="${id}" aria-pressed="${demo.site===id}" aria-label="${esc(network(id))}"></button>`).join("")}
           <button id="motion" disabled aria-label="${t("暂停示意图","Pause preview")}"></button>
         </figcaption>
       </figure>
@@ -2370,13 +2353,7 @@ function bind(){
     if(!el||!state)return;
     const v=el.dataset;
     if(v.intro){await go({view:"about"});$("protocol")?.scrollIntoView();return}
-    if(v.sample){
-      stopPreview();stopPreview=redrawPreview=()=>{};
-      for(const item of document.querySelectorAll("[data-sample]"))item.setAttribute("aria-pressed",item===el);
-      demo={view:"map",site:v.sample,pct:app.sites[v.sample].budgets?.[0]??5};
-      await preview(++revision);
-      return
-    }
+    if(v.sample){await showScene(v.sample);return}
     if(v.example){window.scrollTo(0,0);await render({...demo,lang:english?"en":"zh"},true);return}
     if(v.figure){go({view:"plots",panel:v.figure,lens:v.lens});return}
     if(v.panelView){go({panel:v.panelView});return}
