@@ -116,6 +116,9 @@ select:hover{border-color:var(--sub)}
 .case i{font-style:normal;color:var(--control);padding:0 7px}
 .inline{gap:14px;flex-wrap:wrap}
 .inline .control{display:flex;align-items:center;gap:7px}
+.target-lock{display:inline-flex;align-items:center;gap:6px;min-height:31px;cursor:pointer;color:var(--copy);white-space:nowrap}
+.target-lock input{margin:0;width:15px;height:15px;accent-color:var(--accent);cursor:pointer}
+.target-lock:has(:checked){color:var(--accent)}
 .inline select,.inline #locate{font-size:13px;height:31px;padding:4px 8px}
 .mapstrip,.grid-scroll{overflow-x:auto;scrollbar-width:thin}
 #maps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
@@ -1389,7 +1392,7 @@ function chrome(){
     });
     add("pct",p.pilot?t("实时观测","Live coverage"):t("观测比例","Coverage"),choices,s.pct);
   }
-  if(!about&&usesScope(s)&&(!map||s.scope==="fixed"))add("scope",t("评分范围","Scored locations"),Object.entries(scope()),s.scope);
+  if(!about&&!map&&usesScope(s))add("scope",t("评分范围","Scored locations"),Object.entries(scope()),s.scope);
   if(plot&&s.panel==="coverage"){
     const choices=plotKeys(s);
     filters.push(methodSelect("plotMethod",t("方法 · 实线","Method · solid"),choices,s.plotMethod),
@@ -1610,6 +1613,7 @@ function mountMap(){
   else if(d.track||!portable)tags.push(spanName(seg,d));
   if(!meta.single&&p.nrep[s.style]>1)cases.push(select("rep",t("布点","Draw"),Array.from({length:p.nrep[s.style]},(_,i)=>[i,(i+1)+" / "+p.nrep[s.style]]),s.rep));
   if(meta.seeds.length>1)cases.push(select("seed",t("种子","Seed"),meta.seeds.map(n=>[n,n]),s.seed));
+  cases.push(`<label class="target-lock"><input type="checkbox" id="fixedTargets" aria-describedby="targetKey" ${s.scope==="fixed"?"checked":""}>${t("固定目标位置","Fixed targets")}</label>`);
 
   if(meta.refit)tags.push(t("复跑示例",portable?"Refit excerpt":"Refit example"));
   else if(portable)tags.push(t("示例片段","Excerpt"));
@@ -1625,7 +1629,7 @@ function mountMap(){
   $("pane").innerHTML=`<section id="replay">
   <p id="methodNote" class="method-note" role="status" aria-atomic="true">${esc(explainMethod(s))}</p>
   <div class="map-top"><div class="case">${tags.map(esc).join("<i> / </i>")}</div>
-    ${cases.length?`<div class="inline">${cases.join("")}</div>`:""}</div>
+    <div class="inline">${cases.join("")}</div></div>
   <div class="mapstrip">
   <div class="pair">
     ${pair.map((v,i)=>`<select aria-label="${i?t("右图","Right map"):t("左图","Left map")}" id="pair${i}">${opt(title.map((h,j)=>[j,h]),v)}</select>`).join("")}
@@ -1643,6 +1647,7 @@ function mountMap(){
     ${btn("reset",t("全图","Reset view"),icon("M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"))}</div>
     ${btn("framepng",t("保存五联图","Save five maps"),download)}</div>
      <div class="legends"><div id="mapScales">${keys(d,s)}</div><details><summary>${t("读图","Map key")}</summary>
+    <p id="targetKey">${p.pilot?t("固定目标只看本次布点顺序的最后四段。改变观测站数时，目标位置不变。","With fixed targets, the last four segments in this draw stay selected as you change the station count."):t("固定目标只看开放 60% 的站点后仍未观测的位置。保持布局和布点顺序不变，就能在不同覆盖率下比较同一批位置。","Fixed targets are the locations still unobserved at 60% coverage. Keep the layout and draw unchanged to compare the same locations across coverage levels.")}</p>
     <p>${note} ${t("模型实时收到的只有车速和读数是否缺失。","Only observed speed and its availability are live inputs.")}</p>
     <p>${sourceNote(s.site)}</p>
     ${portable&&["metr","04","08","bay","sea"].includes(s.site)?`<p>${t("回放按位置编号，参考值保留两位小数。评测使用完整报告期的原始精度。","Location numbers are display indices. Replay references are rounded to two decimals. Scores use full precision over the reporting period.")}</p>`:""}</details>
@@ -2504,6 +2509,11 @@ function bind(){
   });
   document.addEventListener("change",e=>{
     const key=e.target.id,v=e.target.value;
+    if(key==="fixedTargets"){
+      const update=go({scope:e.target.checked?"fixed":"all"}),ticket=revision;
+      update.then(()=>{if(ticket===revision)$("fixedTargets")?.focus({preventScroll:true})});
+      return
+    }
     if(key==="span"){go({frame:+v});return}
     if(key==="direction"){selectDirection(data.d.ids.indexOf(v),true);return}
     if(key==="network"){go({site:v});return}
