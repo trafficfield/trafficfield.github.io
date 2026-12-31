@@ -166,7 +166,8 @@ details[open] summary:after{content:"−"}
 .focus+.focus{margin-top:18px}
 .focus .analysis{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 4%;padding:14px 0}
 .trends{display:contents}
-.trace svg{cursor:crosshair}
+.trace svg{cursor:crosshair;touch-action:pan-y pinch-zoom;user-select:none}
+.trace .selected-tick{font-weight:650;fill:var(--ink)}
 .focus h3{font-size:15px;min-height:24px}
 #netDetail{font-size:13px;color:var(--sub)}
 @media(max-width:720px){
@@ -175,7 +176,12 @@ details[open] summary:after{content:"−"}
 }
 .focus-head .inline{max-width:100%}
 .source{font-size:12.5px;color:var(--sub)}
-#direction{max-width:min(440px,62vw)}
+.loc-picker{display:flex;align-items:center;gap:4px;min-width:0}
+.loc-picker button{height:32px;width:32px;flex:none;padding:0;color:var(--copy)}
+.loc-picker .control{flex:1 1 auto}
+.loc-picker #locate{padding:0;box-shadow:none;border-color:var(--line)}
+.trace-mode button{padding:3px 10px}
+#direction{height:32px;font-size:13px;max-width:min(284px,30vw)}
 label[for=direction] span{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
 .probe-study{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(390px,1fr);gap:5%;align-items:center;padding:12px 0 18px}
 .probe-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4%;text-align:center}
@@ -556,6 +562,21 @@ tbody td.best{font-weight:700;color:var(--accent)}
   .right{gap:0}
   .pair select{font-size:12px;padding-left:4px}
 }
+@media(min-width:721px) and (max-width:1120px){
+  .analysis .plot{font-size:15px}
+  .focus-head #locKey{flex-basis:100%;margin:0}
+}
+@media(max-width:720px){
+  .loc-picker{order:2;width:100%}
+  #direction{max-width:100%;width:100%;height:36px}
+  .loc-picker button{width:36px;height:36px}
+  .trace-mode{margin-left:auto}
+  .focus-head #locKey{order:3;gap:6px 16px}
+}
+@media(max-width:440px){
+  .analysis .plot{font-size:18px}
+  .focus-head #locKey{column-gap:12px}
+}
 @media(prefers-reduced-motion:no-preference){
   button,a,select{transition:background-color .13s,color .13s,border-color .13s}
   .example [data-sample]::after{transition:width .16s ease-out}
@@ -837,10 +858,20 @@ function pick(x,y,w,h){
   }
   if(best<16**2)selectDirection(id)
 }
-function selectDirection(i){
+// Traverse the target mask in the location menu's order, independently of this frame's readings.
+function nextTarget(step,source=data){
+  const {use,idx}=source,n=use.length;
+  for(let j=1;j<n;j++){
+    const i=(idx+step*j+n)%n;
+    if(use[i])return i
+  }
+  return -1
+}
+function selectDirection(i,center=false){
   if(i<0||loading||state.view!=="map")return;
   state.direction=data.d.ids[i];data.idx=i;$("direction").value=state.direction;
-  UI.sync(true);UI.drawTime();UI.paint()
+  if(center&&state.z>1)[state.x,state.y]=data.geom.center(data.geom.actual[i]);
+  UI.sync(true);UI.drawTime(false);UI.paint()
 }
 function bindMap(el){
   el.onwheel=e=>{
@@ -1261,6 +1292,7 @@ function parse(q){
     z:squash(q.z,1,24,1),x:squash(q.x,0,1,.5),y:squash(q.y,0,1,.5),
     summary:q.summary==="macro"&&!p.pilot?"macro":"cell", order:accepted(["main",...p.fields],q.order,"main")};
   if(s.view==="plots"&&s.panel==="history"&&q.lens==="transfer")s.lens="transfer";
+  if(s.view==="map"&&q.trace==="change")s.trace="change";
   if(s.view==="plots"&&s.panel==="coverage"){
     const choices=plotKeys(s);
     s.plotMethod=accepted(choices,q.plotMethod,"local");
@@ -1282,6 +1314,7 @@ function sync(push=false){
   if(s.view==="plots"&&usesScope(s))keys.push("scope");
   if(allNetworks(s))keys.splice(keys.indexOf("site"),1);
   if(s.lens==="transfer")keys.push("lens");
+  if(s.view==="map"&&s.trace==="change")keys.push("trace");
   if(s.view==="plots"&&s.panel==="coverage"&&(s.plotMethod!=="local"||s.compare!=="learned_krr_full"))
     keys.push("plotMethod","compare");
   const defaults={summary:"cell",order:"main",scope:"all",panel:"coverage",rate:4,z:1,x:.5,y:.5};
@@ -1522,6 +1555,20 @@ function explainMethod(s){
     replicate_state:t("跨片段 TARA 比较多段录像，降低关联不稳定的观测对速度、密度和流量估计的影响。","Cross-clip TARA downweights inconsistent links across recordings when estimating speed, density and flow.")
   })[s.method]||""
 }
+function locationControls(dir,s){
+  const seconds=app.sites[s.site].seconds;
+  const change=t(interval(s.site)+"变化",(seconds<60?seconds+"-s":seconds/60+"-min")+" change");
+  return `<div class="loc-picker">
+    ${btn("prevLoc",t("上一个目标位置","Previous target"),icon("m15 6-6 6 6 6"))}
+    ${select("direction",t("位置","Location"),dir,s.direction)}
+    ${btn("nextLoc",t("下一个目标位置","Next target"),chevron)}
+    ${btn("locate",t("地图定位","Locate on map"),icon("M12 2v4m0 12v4M2 12h4m12 0h4M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0"))}
+  </div>
+  <div class="switch trace-mode" role="group" aria-label="${t("单个位置的曲线","Location charts")}">
+    <button id="values" aria-controls="locSeries locScatter" aria-pressed="${s.trace!=="change"}">${t("原值","Values")}</button>
+    <button id="changes" aria-controls="locSeries locScatter" aria-pressed="${s.trace==="change"}">${change}</button>
+  </div>`
+}
 function mountMap(){
   const s=state,{d,seg,geom,m}=data,p=app.sites[s.site],meta=replayMeta(p.methods[s.method],s);
   const tags=[network(s.site),portable&&!d.track?spanName(seg,d):period(s.site),interval(s.site)],cases=[];
@@ -1571,7 +1618,7 @@ function mountMap(){
     const id=whole?"net":"loc",vars=mapFields(meta);
     return `<section class="focus">
       <div class="focus-head"><h2>${whole?(p.pilot?t("全路段","Full segment"):t("全网","Network")):t("单个位置","Location")}</h2>
-      ${whole?"":`<div class="inline">${select("direction",t("位置","Location"),dir,s.direction)}${btn("locate",t("定位","Locate"))}</div>`}
+      ${whole?"":locationControls(dir,s)}
       <div class="inline" id="${id}Key"></div></div>
       <div class="analysis cols-${vars.length+1}"><div id="${id}Series" class="trends"></div><div class="scatter" id="${id}Scatter"></div></div>
       ${whole?'<div id="netDetail"></div>':""}
@@ -1614,12 +1661,31 @@ function paint(){
   $("minus").disabled=s.z<=1;$("plus").disabled=s.z>=24;
   $("prev").disabled=n===seg.first;$("next").disabled=n===seg.last;
   markInstant(n,seg);
-  const j=fidx(state.field), reading=value=>valid(value)?fmt(value)+" "+unit(state.field):"—";
-  label("locRef",reading(truth(n,data.idx,j)));
-  if($("locEst"))label("locEst",reading(estimate(n,data.idx,j)));
+  const [r,e]=locationSample(n,fidx(s.field),s.trace==="change");
+  const reading=value=>valid(value)?(s.trace==="change"?(Math.abs(value)<.005?"0.00":sign(value)):fmt(value))+" "+unit(s.field):"—";
+  label("locRef",reading(r));
+  if($("locEst"))label("locEst",reading(e));
 }
 function markInstant(n,seg){
-  for(const cursor of document.querySelectorAll(".trends .cursor")){const cx=50+(n-seg.first)/Math.max(1,seg.last-seg.first)*510;cursor.setAttribute("x1",cx);cursor.setAttribute("x2",cx)}
+  const t=n-seg.first,cx=50+t/Math.max(1,seg.last-seg.first)*510;
+  for(const chart of document.querySelectorAll(".trends .trace")){
+    const cursor=chart.querySelector(".cursor");
+    cursor.setAttribute("x1",cx);cursor.setAttribute("x2",cx);
+    const tick=chart.querySelector(".selected-tick");
+    tick.textContent=data.d.ticks[n];
+    const padding=tick.textContent.length*4.6;
+    const center=clip(cx,50+padding,560-padding);
+    tick.setAttribute("x",center);
+    for(const other of chart.querySelectorAll(".time-tick")){
+      const dx=+other.getAttribute("x")-center;
+      other.setAttribute("visibility",Math.abs(dx)<padding+other.textContent.length*9+12?"hidden":"visible")
+    }
+    chart.querySelectorAll(".reading").forEach((dot,i)=>{
+      const cy=chart.readings[i][t];
+      dot.setAttribute("visibility",valid(cy)?"visible":"hidden");
+      if(valid(cy)){dot.setAttribute("cx",cx);dot.setAttribute("cy",cy)}
+    })
+  }
   for(const node of document.querySelectorAll(".scatter [data-t]")){
     const on=+node.dataset.t===n;node.setAttribute("stroke",on?"var(--ink,#121a37)":"none");node.setAttribute("r",on?5:2.7)
   }
@@ -1627,7 +1693,7 @@ function markInstant(n,seg){
 const colorsPlot=["var(--ref,#254eb0)","var(--est,#c45526)","var(--sub,#657086)","var(--violet,#8156ad)","var(--cyan,#3481a8)"];
 const layoutColors=["var(--blue,#2555a2)","var(--teal,#006f67)","var(--orange,#b34919)"];
 const line=(a,b,x,y,c="var(--grid,#e3e6eb)")=>`<line x1="${a}" y1="${b}" x2="${x}" y2="${y}" stroke="${c}"/>`;
-const txt=(x,y,v,align="middle")=>`<text x="${x}" y="${y}" text-anchor="${align}">${esc(v)}</text>`;
+const txt=(x,y,v,align="middle",cls="")=>`<text x="${x}" y="${y}" text-anchor="${align}"${cls?' class="'+cls+'"':""}>${esc(v)}</text>`;
 const svg=(w,h,html,title)=>`<svg class="plot" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(title)}" viewBox="0 0 ${w} ${h}"><title>${esc(title)}</title>${html}</svg>`;
 function series(a,x,y,color,width=2.1){
   let start=true,d="",dots="";
@@ -1706,9 +1772,64 @@ function networkMean(t,vars,source=data){
   const at=(vehicles,production)=>[vehicles>0?production/vehicles:NaN,vehicles/km,production/km];
   return {ref:at(vehicles,production),est:n?at(vehicles+deltaK,production+deltaQ):[NaN,NaN,NaN],n,km}
 }
-function drawTime(){
+function tickTime(label,step){
+  if(/^#\d+$/.test(label))return (+label.slice(1)-1)*step;
+  if(label.endsWith(" s")){
+    const [a,b]=label.slice(0,-2).split("–").map(Number);
+    return b==null||b-a===step?a:NaN
+  }
+  const [h,m,s=0]=label.split(":").map(Number);
+  return h*3600+m*60+s
+}
+// Differences use the same location, adjacent frames and the selected variable.
+// Compute derived density at each endpoint before taking the difference.
+function locationSample(n,col,change,source=data){
+  const {d,seg,idx,use}=source,paired=!!use[idx];
+  const ref=j=>truth(j,idx,col,source),est=j=>paired?estimate(j,idx,col,source):NaN;
+  if(!change)return [ref(n),est(n)];
+  if(n<=seg.first||n>seg.last||(d.frames&&d.frames[n]-d.frames[n-1]!==1)||
+     tickTime(d.ticks[n],d.seconds)-tickTime(d.ticks[n-1],d.seconds)!==d.seconds)return [NaN,NaN];
+  const r=ref(n)-ref(n-1),p=est(n)-est(n-1);
+  return [valid(r)?r:NaN,valid(p)?p:NaN]
+}
+function changeExtent(values){
+  const limit=Math.max(...values.filter(valid).map(Math.abs),0);
+  if(!limit)return [-1,1];
+  const step=10**Math.floor(Math.log10(limit/2));
+  const edge=step*Math.ceil(limit*1.06/step);
+  return [-edge,edge]
+}
+function scrub(plot,seg){
+  let press;
+  function seek(e){
+    if(loading||state.view!=="map"||seg!==data.seg)return;
+    const b=plot.getBoundingClientRect();
+    const pos=clip(((e.clientX-b.left)*583/b.width-50)/510,0,1);
+    const tick=seg.first+Math.round((seg.last-seg.first)*pos);
+    if(!press.active){halt();press.active=true}
+    if(tick!==state.frame){state.frame=tick;paint()}
+  }
+  plot.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0||loading)return;
+    press={id:e.pointerId,x:e.clientX,y:e.clientY,active:false};
+    plot.setPointerCapture(e.pointerId);
+    if(e.pointerType==="mouse")seek(e)
+  };
+  plot.onpointermove=e=>{
+    if(press?.id!==e.pointerId)return;
+    if(press.active||Math.abs(e.clientX-press.x)>Math.max(5,Math.abs(e.clientY-press.y)))seek(e)
+  };
+  plot.onpointerup=e=>{if(press?.id===e.pointerId)seek(e)};
+  plot.onlostpointercapture=e=>{
+    if(press?.id!==e.pointerId)return;
+    if(press.active&&!loading&&state.view==="map"&&seg===data.seg)sync();
+    press=null
+  }
+}
+function drawTime(includeNetwork=true){
+  $("prevLoc").disabled=$("nextLoc").disabled=nextTarget(1)<0;
   drawScope(false);
-  drawScope(true)
+  if(includeNetwork)drawScope(true)
 }
 function drawScope(whole){
   const {idx,seg,d,use}=data,s=state,id=whole?"net":"loc";
@@ -1716,11 +1837,11 @@ function drawScope(whole){
   const vars=mapFields(app.sites[s.site].methods[s.method]);
   const macro=vars==="vkq"&&Array.isArray(d.length);
   if(whole&&!data.network)data.network=ts.map(tick=>networkMean(tick,vars));
-  const readPoint=(j,isEst,col=0)=>whole
-    ?data.network[j-seg.first][isEst?"est":"ref"][col]
-    :isEst?(use[idx]?estimate(j,idx,col):NaN):truth(j,idx,col);
-  const paired=whole||use[idx];
-  const speed=vars.length>1?[]:ts.flatMap(j=>[readPoint(j,false),readPoint(j,true)]);
+  const paired=whole||use[idx],change=!whole&&s.trace==="change";
+  const seriesAt=Object.fromEntries([...vars].map(k=>{
+    const c=fidx(k);
+    return [k,whole?data.network.map(p=>[p.ref[c],p.est[c]]):ts.map(j=>locationSample(j,c,change))]
+  }));
   if(whole){
     $("netDetail").textContent=app.sites[s.site].pilot?
       t(`${app.sites[s.site].lanes} 条主线车道合计。橙线只替换评分位置，路段平均速度由总流量与总密度之比计算。`,`All ${app.sites[s.site].lanes} mainline lanes combined. Orange substitutes estimates at scored locations only. Segment speed is the ratio of total flow to total density.`):macro?
@@ -1734,40 +1855,48 @@ function drawScope(whole){
   const legend=`<span class="key">${t("参考","Reference")}${live("locRef")}</span>${paired?`<span class="key estimate">${t("估计","Estimate")}${live("locEst")}</span>`:""}`;
   $(id+"Key").innerHTML=legend;
   const seriesBox=$(id+"Series");
+  const coords=[];
   seriesBox.innerHTML=[...vars].map(k=>{
-  const ref=ts.map(j=>readPoint(j,false,fidx(k))),est=ts.map(j=>readPoint(j,true,fidx(k)));
-  const x=i=>50+510*i/Math.max(1,ts.length-1),{html,y}=axis(...extent([...ref,...est]));
-  const title=(whole?t("平均","Mean "):"")+field(k)+" ("+unit(k)+")"+(k==="k"&&data.ratio?" · q/v":"");
+  const ref=seriesAt[k].map(p=>p[0]),est=seriesAt[k].map(p=>p[1]);
+  const x=i=>50+510*i/Math.max(1,ts.length-1),{html,y}=axis(...(change?changeExtent:extent)([...ref,...est]));
+  const title=(whole?t("平均","Mean "):"")+field(k)+(change?t("变化"," change"):"")+" ("+unit(k)+")"+
+    (k==="k"&&data.ratio?(change?" · Δ(q/v)":" · q/v"):"");
+  coords.push([ref.map(y),est.map(y)]);
   const at=Array.from(new Set([0,Math.floor(ts.length/2),ts.length-1]));
-  const draw=html+series(ref,x,y,colorsPlot[0])+series(est,x,y,colorsPlot[1])+
+  const draw=html+(change?line(50,y(0),560,y(0),"var(--control)"):"")+
+    series(ref,x,y,colorsPlot[0])+series(est,x,y,colorsPlot[1])+
     '<line class="cursor" y1="19" y2="183" stroke="var(--ink,#1b243a)" stroke-dasharray="3 3"/>'+
-    at.map((j,c)=>txt(x(j),207,d.ticks[ts[j]],["start","middle","end"][c])).join("");
+    colorsPlot.slice(0,2).map(c=>`<circle class="reading" visibility="hidden" r="4.2" fill="${c}" stroke="var(--bg)" stroke-width="1.6"/>`).join("")+
+    at.map((j,c)=>txt(x(j),207,d.ticks[ts[j]],["start","middle","end"][c],"time-tick")).join("")+
+    '<text class="selected-tick" text-anchor="middle" y="207"></text>';
   return `<div class="trace"><h3>${title}</h3>${svg(583,220,draw,title)}</div>`
   }).join("");
-  const snap=e=>{
-    const b=e.currentTarget.getBoundingClientRect();
-    halt();frame(seg.first+Math.round((ts.length-1)*((e.clientX-b.left)*583/b.width-50)/510))
-  };
-  for(const chart of seriesBox.querySelectorAll("svg"))chart.onclick=snap;
-  const [first,last]=vars.length>1?[vars==="vkq"?"k":"v","q"]:[null,null];
+  seriesBox.querySelectorAll(".trace").forEach((chart,i)=>{
+    chart.readings=coords[i];
+    scrub(chart.querySelector("svg"),seg)
+  });
+  const [first,last]=!change&&vars.length>1?[vars==="vkq"?"k":"v","q"]:[null,null];
   const points=[];
   for(const j of ts){
+    const pos=j-seg.first;
     if(first){
       for(const i of [0,1]){
         if(i&&!paired)continue;
         const pair=whole&&data.network[j-seg.first].diagram?.[i?"est":"ref"];
-        points.push(pair?[pair[1],pair[2],j,i]:[readPoint(j,i,fidx(first)),readPoint(j,i,2),j,i])
+        points.push(pair?[pair[1],pair[2],j,i]:[seriesAt[first][pos][i],seriesAt[last][pos][i],j,i])
       }
-    }else if(paired)points.push([readPoint(j,false),readPoint(j,true),j,0])
+    }else if(paired)points.push([...seriesAt[s.field][pos],j,0])
   }
   const pairs=points.filter(([u,v])=>valid(u)&&valid(v));
-  const [l,r]=extent(first?pairs.map(k=>k[0]):speed);
+  const [l,r]=(change?changeExtent:extent)(first?pairs.map(k=>k[0]):seriesAt[s.field].flat());
   const ax=axis(...(first?extent(pairs.map(k=>k[1])):[l,r]),60,560);
   const sx=u=>60+500*(u-l)/(r-l);
-  let content=ax.html+(!first?line(60,ax.y(l),560,ax.y(r),"var(--hint,#7382a2)"):"");
+  let content=ax.html+(change?line(sx(0),25,sx(0),183)+line(60,ax.y(0),560,ax.y(0),"var(--control)"):"")+
+    (!first?line(60,ax.y(l),560,ax.y(r),"var(--hint,#7382a2)"):"");
   content+=[l,(l+r)/2,r].map(v=>txt(sx(v),207,fmt(v,1))).join("");
   content+=pairs.map(([u,v,j,i])=>`<circle cx="${sx(u)}" cy="${ax.y(v)}" fill="${colorsPlot[i]}" fill-opacity=".66" data-t="${j}"/>`).join("");
-  const axisNames=first?field(first)+" ("+unit(first)+") × "+field(last)+" ("+unit(last)+")":t("参考 × 估计","Reference × estimate")+" (km/h)";
+  const axisNames=first?field(first)+" ("+unit(first)+") × "+field(last)+" ("+unit(last)+")":
+    (change&&vars.length>1?"Δ "+field(s.field)+" · ":"")+t("参考 × 估计","Reference × estimate")+" ("+unit(s.field)+")";
   const caption=first==="k"?(whole&&macro&&!app.sites[s.site].pilot?t("观测路网宏观基本图","MFD of the observed network"):t("流量–密度图","Flow–density diagram")):axisNames;
   $(id+"Scatter").innerHTML=`<h3>${caption}${first==="k"?`<small>${axisNames}</small>`:""}</h3>${pairs.length?svg(583,220,content,caption):`<p>${t("此位置没有配对数据。","No paired values at this location.")}</p>`}`
 }
@@ -2343,7 +2472,7 @@ function bind(){
   document.addEventListener("change",e=>{
     const key=e.target.id,v=e.target.value;
     if(key==="span"){go({frame:+v});return}
-    if(key==="direction"){selectDirection(data.d.ids.indexOf(v));return}
+    if(key==="direction"){selectDirection(data.d.ids.indexOf(v),true);return}
     if(key==="network"){go({site:v});return}
     if(key==="rate"){const resume=running();halt();state.rate=+v;sync();if(resume)play();return}
     if(["method","field","style","pct","scope","rep","seed","summary","plotMethod","compare"].includes(key))go({[key]:v})
@@ -2372,6 +2501,15 @@ function bind(){
       case "language": await render({...state,lang:english?"zh":"en"},true);break;
       case "play":play();break;
       case "prev":case "next":halt();frame(state.frame+(el.id==="prev"?-1:1));break;
+      case "prevLoc":case "nextLoc":selectDirection(nextTarget(el.id==="prevLoc"?-1:1),true);break;
+      case "values":case "changes":{
+        const change=el.id==="changes";
+        if(loading||state.view!=="map"||change===(state.trace==="change"))break;
+        state.trace=change?"change":undefined;
+        $("values").setAttribute("aria-pressed",String(!change));
+        $("changes").setAttribute("aria-pressed",String(change));
+        sync(true);drawTime(false);paint();break
+      }
       case "plus":zoom(state.z*1.5);break;
       case "minus":zoom(state.z/1.5);break;
       case "locate":locate();break;

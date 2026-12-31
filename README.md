@@ -6,7 +6,8 @@ Traffic Field is a public, interactive benchmark for reconstructing traffic from
 
 ### Explore the benchmark
 
-- Replay [Athens](https://trafficfield.github.io/?view=map&site=20181101&pct=5), [Chicago](https://trafficfield.github.io/?view=map&site=chicago&pct=20) or [PeMS08](https://trafficfield.github.io/?view=map&site=08&pct=20). Switch networks, methods and layouts to see where estimates differ from measurements.
+- Replay [Athens](https://trafficfield.github.io/?view=map&site=20181101&pct=5), [Chicago](https://trafficfield.github.io/?view=map&site=chicago&pct=20) or [PeMS08](https://trafficfield.github.io/?view=map&site=08&pct=20). Drag along a curve to move through the clip.
+- Compare [five-minute speed changes on PEMS-BAY](https://trafficfield.github.io/?view=map&site=bay&pct=20&direction=159&frame=16&trace=change). Under *Location*, step between targets or switch back to *Values*. The network charts keep their original units and levels.
 - Vary coverage from 5% to 60%. Choose *Fixed targets* to follow the same unobserved locations as coverage increases.
 - Explore [station placement](https://trafficfield.github.io/?view=plots&panel=design). At 20% coverage, compare five layouts on the locations all five leave unobserved.
 - Compare methods on the same observations. Scores pool full reporting periods across repeated layouts and training runs. These periods were examined during development. Additional comparisons are shown separately from the ranking.
