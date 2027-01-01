@@ -226,6 +226,8 @@ label[for=direction] span{position:absolute;width:1px;height:1px;clip-path:inset
 .table-head,.subheading{padding:25px 0 15px}
 .table-head span{font-weight:400;letter-spacing:0;font-size:13px;color:var(--sub)}
 .table-head h2 span{padding-left:9px}
+.segment-links a{display:inline-flex;align-items:center;gap:3px;min-height:32px;text-decoration:none;font-weight:550}
+.segment-links a:hover{text-decoration:underline}
 table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
 th,td{text-align:right;border-bottom:1px solid var(--line);padding:11px 14px;line-height:1.5}
 th:first-child{text-align:left}
@@ -589,7 +591,7 @@ tbody td.best{font-weight:700;color:var(--accent)}
   #play:active,.primary:active,#theme:active,#repo:active{transform:scale(.975)}
 }</style>
 </head>
-<body data-source="static" data-language="en" data-version="7a9e62ee9a12d68d">
+<body data-source="static" data-language="en" data-version="db93049e093e56af">
 <div id="console">
   <a href="#content" id="skip" class="skip">Skip to results</a>
   <header class="mast">
@@ -1291,10 +1293,11 @@ function setTheme(dark){
   }
   redrawPreview()
 }
-// The ranked networks stay fixed. Local road pilots expose only the settings actually run.
+// The ranked networks stay fixed. A segment exposes only its own measurements and budgets.
+const segments=()=>Object.keys(app.sites).filter(k=>app.sites[k].pilot);
 function networkSelect(selected){
   const groups=[
-    [t("单路段 · 试验","Road segment · pilot"),Object.keys(app.sites).filter(k=>app.sites[k].pilot)],
+    [t("单路段 · 试验","Road segment · pilot"),segments()],
     [t("街区","District"),[sites[0]]],
     [t("城市","City"),["hk","chicago"]],
     [t("区域高速","Regional freeways"),["metr","04","08","bay","sea"]]
@@ -1479,7 +1482,9 @@ async function render(q,push=false){
   state=parse(q);
   const s=state;
   if(q.site&&s.site!==q.site&&!String(q.site).startsWith("state_")&&q.site!=="athens")
-    message(t("已切到报告期。","Showing the reporting period."));
+    message(q.site==="20181030"?t("已切到报告期。","Showing the reporting period."):
+      s.view==="networks"?t("总览仅比较八个正式路网。","Overview compares the eight benchmark networks."):
+      t("当前版本没有该数据集，已显示"+network(s.site)+"。","Dataset unavailable in this edition. Showing "+network(s.site)+"."));
   else if(s.view==="plots"&&s.panel==="coverage"&&((q.plotMethod&&s.plotMethod!==q.plotMethod)||(q.compare&&s.compare!==q.compare)))
     message(t("所选方法没有完整曲线，已显示 "+method(s.plotMethod)+" 和 "+method(s.compare)+"。","No complete curve for this selection. Showing "+method(s.plotMethod)+" and "+method(s.compare)+"."));
   else if(s.view==="map"&&q.method&&s.method!==localMethod(q.method))
@@ -1538,11 +1543,13 @@ function heads(d){
   return [d.track?t("车辆轨迹","Trajectories"):d.actual?t("公交样本","Bus samples"):t("速度偏差","Speed anomaly"),
     t("参考"+field(state.field),"Reference "+field(state.field).toLowerCase()),t("观测速度","Observed speed"),t("重建结果","Reconstruction"),t("绝对误差","Absolute error")]
 }
+const ngsim="https://doi.org/10.21949/1504477";
+const shareAlike="https://creativecommons.org/licenses/by-sa/3.0/";
 const attribution=d=>{
-  const url=app.sites[d.site]?.source;
+  const url=d.site==="i80"?ngsim:app.sites[d.site]?.source;
   const credit=esc(d.credit).replace("OpenStreetMap contributors",'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>');
   const linked=url?credit.replace(/^[^·<]+?(?=\s*·)/,name=>`<a href="${esc(url)}" target="_blank" rel="noopener">${name}</a>`):credit;
-  return `<p class="source">${linked}</p>`
+  return `<p class="source">${d.site==="i80"?linked.replace("CC BY-SA 3.0",`<a href="${shareAlike}">CC BY-SA 3.0</a>`):linked}</p>`
 };
 // Plain-language explanations describe the fitted versions available for replay.
 function explainMethod(s){
@@ -1609,7 +1616,7 @@ function mountMap(){
   const s=state,{d,seg,geom,m}=data,p=app.sites[s.site],meta=replayMeta(p.methods[s.method],s);
   const tags=[network(s.site),portable&&!d.track?spanName(seg,d):period(s.site),interval(s.site)],cases=[];
   if(d.spans.length>1)cases.push(select("span",t("片段","Clip"),d.spans.map(x=>[x.first,spanName(x,d)]),seg.first));
-  else if(p.pilot)tags.push(p.length_m+t(" 米主线 · 试验"," m mainline · pilot"));
+  else if(p.pilot)tags.push(p.length_m+t(" 米 · 试验"," m · pilot"));
   else if(d.track||!portable)tags.push(spanName(seg,d));
   if(!meta.single&&p.nrep[s.style]>1)cases.push(select("rep",t("布点","Draw"),Array.from({length:p.nrep[s.style]},(_,i)=>[i,(i+1)+" / "+p.nrep[s.style]]),s.rep));
   if(meta.seeds.length>1)cases.push(select("seed",t("种子","Seed"),meta.seeds.map(n=>[n,n]),s.seed));
@@ -1978,7 +1985,8 @@ const canReplay=(site,k)=>available(app.sites[site],state).includes(localMethod(
 function cell(site=state.site,patch={}){
   const a={...state,...patch};
   const macro=a.summary==="macro";
-  const r=app.shared.rows.find(v=>v.site===site&&v.scope===a.scope&&v.style===(macro?"macro":a.style)&&v.pct===(macro?0:a.pct));
+  const rows=app.sites[site].pilot?app.sites[site].rows:app.shared.rows;
+  const r=rows.find(v=>v.site===site&&v.scope===a.scope&&v.style===(macro?"macro":a.style)&&v.pct===(macro?0:a.pct));
   if(!r)throw Error("No matching score");
   return r
 }
@@ -2006,12 +2014,11 @@ const aboutScores=(intro=false)=>!intro&&app.sites[state.site].pilot?roadEvaluat
   ${intro?`<p>${t("研究工具和方法代码的开放范围尚未确定。","We’re still deciding which research tools and method implementations to release.")}</p>`:""}</details>`;
 const downloads=()=>btn("csv",t("导出表格","Export table"),download+" "+t("导出表格","Export table"));
 const study=JSON.parse($("studyData").textContent);
-const roads=portable?[]:JSON.parse($("roadReplay")?.textContent||"[]");
 const localData=portable?null:JSON.parse($("localReplay")?.textContent||"null");
 function withLocalReplays(catalog){
-  if(portable)return catalog;
-  const out={...catalog,sites:{}};
-  for(const [id,p] of Object.entries(catalog.sites)){
+  const roads=portable?catalog.segments||[]:JSON.parse($("roadReplay")?.textContent||"[]");
+  const out={...catalog,sites:{...catalog.sites}};
+  if(!portable)for(const [id,p] of Object.entries(catalog.sites)){
     const extra=localData?.extra?.[id],methods={...p.methods,...extra?.methods};
     const refits=catalog.shared.refit?.examples?.[id]?.seeds||{};
     for(const [key,seed] of Object.entries(refits)){
@@ -2023,12 +2030,9 @@ function withLocalReplays(catalog){
     }
     out.sites[id]={...p,methods,scores:p.scores.concat(extra?.scores||[])}
   }
-  if(roads.length){
-    for(const {id,site} of roads){
-      if(!site.pilot||Object.hasOwn(out.sites,id))throw Error("Invalid segment entry");
-      out.sites[id]=site
-    }
-    out.shared={...catalog.shared,rows:catalog.shared.rows.concat(roads.flatMap(r=>r.rows))}
+  for(const {id,site,rows} of roads){
+    if(!site.pilot||Object.hasOwn(out.sites,id)||rows.some(r=>r.site!==id))throw Error("Invalid segment entry");
+    out.sites[id]={...site,rows}
   }
   return out
 }
@@ -2099,7 +2103,10 @@ function networks(){
   const extras=[...new Set(controls.flatMap(row=>Object.keys(row)))];
   const group=extras.length?`<tbody class="research-grid"><tr><th colspan="${sites.length+1}">${t("补充对照 · 不排名","Additional comparisons · unranked")}</th></tr>
     ${extras.map(k=>`<tr><th scope="row">${esc(method(k))}</th>${sites.map((id,i)=>`<td>${fmt(controls[i][k]?.main,precision(cell(id)))}</td>`).join("")}</tr>`).join("")}</tbody>`:"";
-  $("pane").innerHTML=`<div class="table-head"><h2>${labelScope()}</h2></div>${table(header,rows)}
+  const pilots=segments();
+  const links=pilots.length?`<div class="inline segment-links"><span>${t("单路段试验",pilots.length===1?"Road pilot":"Road pilots")}</span>${pilots.map(id=>
+    `<a href="?view=map&amp;site=${id}&amp;pct=20&amp;lang=${english?"en":"zh"}">${esc(network(id))}${chevron}</a>`).join("")}</div>`:"";
+  $("pane").innerHTML=`<div class="table-head"><h2>${labelScope()}</h2>${links}</div>${table(header,rows)}
     ${aboutScores()}<div class="subheading"><h2>${t("各方法在八个路网上的误差","Method scores by network")}</h2></div>
     ${table([t("方法","Method"),...sites.map(network)],Object.keys(family).map(k=>`<tr><th>${method(k)}</th>${sites.map(id=>{
       const r=cell(id),val=r.scores[k];
@@ -2285,7 +2292,7 @@ function sourceNote(id){
 // Illustrations read the same measured intervals as Replay. Pause out of sight,
 // keep the last frame when paused, and never invent readings between intervals.
 let autoPreview, demo={view:"map",site:sites[0],pct:5};
-const scenes=()=>[sites[0],...roads.map(r=>r.id),"chicago","bay"];
+const scenes=()=>[sites[0],...segments(),"chicago","bay"];
 function animateExample(el,button,advance){
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
   let active=false,disposed=false,timer;
@@ -2406,6 +2413,7 @@ function datasetSource(id){
   const dcrnn="https://github.com/liyaguang/DCRNN";
   const [name,url]={
     "20181101":["pNEUMA","https://zenodo.org/records/10491409"],
+    i80:["U.S. DOT / FHWA · NGSIM",ngsim],
     hk:[t("香港运输署","Hong Kong Transport Department"),"https://data.gov.hk/en-data/dataset/hk-td-sm_4-traffic-data-strategic-major-roads"],
     chicago:["Chicago Traffic Tracker","https://data.cityofchicago.org/d/4g9f-3jbs"],
     metr:["METR-LA · IGNNK","https://github.com/Kaimaoge/IGNNK/tree/09fbcee3789de13ff2767f7244b9dcd81db12e90/data/metr"],
@@ -2413,7 +2421,7 @@ function datasetSource(id){
     "08":["PeMS08 · ASTGNN","https://github.com/guoshnBJTU/ASTGNN/tree/main/data/PEMS08"],
     bay:["PEMS-BAY · DCRNN",dcrnn],
     sea:["SEA-LOOP · KITS","https://github.com/Sam1224/KITS"]
-  }[isAth(id)?sites[0]:id];
+  }[isAth(id)?sites[0]:id]||[network(id),app.sites[id].source];
   return `<a class="dataset-source" href="${url}" target="_blank" rel="noopener noreferrer">${name}</a>`
 }
 
@@ -2459,9 +2467,10 @@ function about(){
     </section>
   <div id="protocol">${aboutScores(true)}</div>
   <h2>${t("数据来源","Data sources")}</h2>
-  ${table([t("数据集","Network"),t("来源","Source"),t("时间间隔","Interval"),t("报告期","Reporting period"),t("观测说明","Measurement notes")],sites.map(id=>`<tr><th><button data-site="${id}">${network(id)}</button></th><td>${datasetSource(id)}</td><td>${interval(id)}</td><td>${period(id)}</td><td>${sourceNote(id)}</td></tr>`))}
+  ${table([t("数据集","Dataset"),t("来源","Source"),t("时间间隔","Interval"),t("报告期","Reporting period"),t("观测说明","Measurement notes")],[...sites,...segments()].map(id=>`<tr><th><button data-site="${id}">${network(id)}</button></th><td>${datasetSource(id)}</td><td>${interval(id)}</td><td>${period(id)}</td><td>${sourceNote(id)}</td></tr>`))}
   <div class="credits-line">
     <details><summary>${t("数据署名与使用说明","Data credits")}</summary>
+      ${app.sites.i80?`<p>U.S. DOT / FHWA · <a href="${ngsim}">Next Generation Simulation (NGSIM) Vehicle Trajectories and Supporting Data</a>. The I-80 excerpts and adaptations (rasterized tracks, traffic states and reconstructions) are available under <a href="${shareAlike}">CC BY-SA 3.0</a>.</p>`:""}
       <p>Data source: <a href="https://open-traffic.epfl.ch/">pNEUMA – open-traffic.epfl.ch</a>. <a href="https://doi.org/10.1016/j.trc.2019.11.023">Barmpounakis and Geroliminis</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Tracks were aggregated and rasterized for replay.</p>
       <p>Hong Kong Transport Department · <a href="https://data.gov.hk/en/terms-and-conditions">DATA.GOV.HK</a>. The Hong Kong SAR Government and relevant organisations retain intellectual property rights in their data.</p>
       <p><a href="https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html">Chicago Department of Transportation</a> · Chicago Traffic Tracker</p>
